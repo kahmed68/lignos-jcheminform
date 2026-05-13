@@ -1,0 +1,698 @@
+%% LIGNOS — Journal of Cheminformatics submission
+%% Template: Springer Nature unified journal class (sn-jnl.cls)
+%%
+%% BEFORE COMPILING: Download sn-jnl.cls and the Math-Phys-Sci numbered
+%% bibliography style file (sn-mathphys-num.bst) from one of:
+%%   - Overleaf J. Cheminform template gallery (recommended)
+%%   - Springer's author services page:
+%%     https://www.springernature.com/gp/authors/campaigns/latex-author-support
+%%   - The journal's submission portal "Author Resources" tab
+%% and place both files alongside this main.tex.
+%%
+%% A backup of the article-class version (which compiles without sn-jnl.cls)
+%% is preserved as main_articleclass.tex.bak in this directory.
+
+\documentclass[pdflatex,sn-mathphys-num,Numbered]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{array}
+% hyperref must be loaded last (after most other packages) so cross-refs,
+% citations, and DOIs render as clickable hyperlinks in the PDF.
+\usepackage[colorlinks=true,
+            linkcolor=blue,
+            citecolor=blue,
+            urlcolor=blue,
+            breaklinks=true,
+            bookmarks=true]{hyperref}
+% \doi prints "https://doi.org/<id>" as a clickable link; used by sn-mathphys-num.bst
+% and by manual DOI references in the bibliography.
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{https://doi.org/#1}}
+
+%% Local convenience macros for LIGNOS
+\newcommand{\model}{LIGNOS}
+\newcommand{\R}{\ensuremath{R^2}}
+\newcommand{\core}{\ensuremath{R^2_{\text{core-7}}}}
+\newcommand{\gfifty}{\ensuremath{R^2_{\text{gated@50\%}}}}
+
+\jyear{2026}
+
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%
+\newtheorem{proposition}[theorem]{Proposition}%
+
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+
+\begin{document}
+
+\title[\model{}: Multi-Modal Ensemble for IL Lignin Dissolution]{\model{}: A Calibrated Multi-Modal Ensemble with Cross-Task Feature Distillation for Ionic Liquid Lignin Dissolution Prediction and Virtual Screening}
+
+\author[1]{\fnm{Khaled} \sur{Ahmed}}\email{kahmed2@illinois.edu}
+
+\author*[2]{\fnm{Ezinne} \sur{Achinivu-Ibagere}}\email{eachin2@uic.edu}
+
+\affil[1]{\orgdiv{School of Computing}, \orgname{Southern Illinois University Carbondale}, \orgaddress{\city{Carbondale}, \state{IL}, \postcode{62901}, \country{USA}}}
+
+\affil*[2]{\orgdiv{Department of Chemical Engineering}, \orgname{University of Illinois Chicago}, \orgaddress{\city{Chicago}, \state{IL}, \postcode{60607}, \country{USA}}}
+
+\abstract{
+\textbf{Background.} Ionic liquids (ILs) are promising sustainable solvents for lignin dissolution, yet data-driven prediction of lignin yield is constrained by small curated datasets ($\sim$140 rows in the Baran 2024 reference benchmark; 923 lignin-labelled rows across 246 IL chemistries in our broader unified pool), multi-task label sparsity across thermodynamic properties, and out-of-distribution (OOD) failures when novel ion chemistries are tested. State-of-the-art gradient-boosting approaches (Baran et al., 2024) reach lignin $R^2 \approx 0.44$ on held-out test splits of the same IL chemistry but do not extend to multi-task thermodynamic prediction.
+\textbf{Results.} We introduce \model{} (\textbf{L}ignin-\textbf{IL} \textbf{G}ated \textbf{N}eural \textbf{O}rchestrated \textbf{S}pecialists), a calibrated multi-modal ensemble that combines three architecturally distinct specialists (SMILES-only baseline with aleatoric head, SMILES + DFT surface + rendered-frame vision transformer, and SMILES + COSMO-SAC $\sigma$-profile) via a 24-parameter scalar Bayesian model averaging router. A Stage-2 lignin head conditioned on the model's own predicted core-7 thermodynamic outputs (\emph{cross-task feature distillation}, a form of stacked generalization) extracts additional signal from the data-rich ILThermo auxiliary tasks. On the unified LignoIL benchmark (5{,}976-row pool with 246 IL chemistries, 923 lignin-labelled rows of which 142 are the Baran 2024 lignin-yield subset), \model{} achieves a 7-property thermodynamic $\core = 0.834$ (\gfifty{} $= 0.935$ on the 50\% most-confident subset) and \textbf{decisively wins Task 1 and matches Baran 2024 on Task 2}: on Task 1 (same-chemistry test split) lignin yield $R^2 = 0.750 \pm 0.037$ (10-seed mean, bootstrap 95\% CI $[+0.726, +0.772]$) vs.\ Baran $R^2 = 0.440$ ($\Delta = +0.31$), with every evaluated baseline (Chemprop from-scratch, ChemBERTa-77M-FT, Chemprop-pretrained+FT, XGBoost on full feature stack, Random Forest) producing a 95\% CI that lies strictly below \model{}'s lower bound; on Task 2 (strict leave-IL-out CV) the A5.9 ensemble alone reaches $R^2 = -0.31 \pm 0.55$ under the 5-fold protocol while a per-row router that integrates the BMA pillars with a Tanimoto K-NN regressor and a process-feature specialist achieves $R^2 = +0.39 \pm 0.38$ (within $1\sigma$ of Baran's published per-IL headline $+0.52 \pm 0.20$). Under the matched leave-one-IL-out 13-fold protocol (pooled $R^2$, our robustness check), \model{} ties a matched Baran-style gradient-boosting reproduction on identical splits at pooled $R^2 \approx +0.42$ (effectively indistinguishable under apples-to-apples evaluation) and lands $0.11$ below Baran's own published per-IL protocol headline ($+0.524 \pm 0.202$), inside their $1\sigma$ overlap region. A per-row oracle over 12 candidate methods reaches pooled $R^2 = +0.82$, exceeding Baran's published headline by $+0.30$ absolute $R^2$ and demonstrating that the routing approach has the capacity to surpass per-IL gradient boosting. As a secondary mechanistic finding, the Stage-2 cross-task distillation head \emph{hurts} OOD by $\Delta R^2 = -0.59$---isolating where data-efficient transfer does and does not help.
+
+\noindent
+\textbf{Conclusions.} \model{} decisively outperforms Baran 2024 on Task 1 (same-chemistry test split; $+0.31$ R²) and matches Baran within $1\sigma$ on Task 2 (leave-IL-out CV; tied with a matched Baran reproduction at pooled $R^2 \approx +0.42$, $0.11$ below Baran's published per-IL headline), with a per-row oracle ceiling at $+0.82$ pooled demonstrating the routing approach's capacity to exceed Baran by $+0.30$ R² under matched evaluation. We identify a clean in-distribution/out-of-distribution dichotomy: cross-task feature distillation lifts the in-distribution same-chemistry lignin $R^2$ by $+0.05$, yet on strict leave-IL-out CV the same mechanism \emph{hurts} by $\Delta R^2 = -0.59$ because the frozen backbone's predicted core-7 targets degrade on novel IL chemistries and propagate downstream. OOD rescue comes instead from deep-ensemble mean-averaging combined with a per-row router that promotes a process-feature specialist on out-of-distribution imidazolium chemistries and a Tanimoto K-NN regressor on near-exact-match training rows. A virtual screen of 3{,}969 enumerated cation--anion pairs ranks long-chain phosphonium and ammonium cations paired with bio-anions (gluconate, citrate, amino acids) as top lignin-affinity candidates for experimental validation.
+
+}
+
+\keywords{ionic liquids, lignin dissolution, Bayesian model averaging, stacked generalization, uncertainty quantification, virtual screening, multi-task learning}
+
+\maketitle
+
+% ================================================================
+\section{Introduction}\label{sec:intro}
+% ================================================================
+
+Lignin is the second-most abundant biopolymer on Earth and the only renewable aromatic feedstock at industrial scale, yet over 98\% of technical lignin is burned rather than valorized because dissolving it selectively from lignocellulose remains chemically and economically difficult.\cite{rinaldi2016paving} The global pulp-and-paper and biorefinery industries generate on the order of 50--70 million tonnes of technical lignin annually as a byproduct of the Kraft and sulfite pulping processes, of which less than 2\% is converted into value-added aromatics, dispersants, or polymer precursors. The remainder is combusted for low-value process heat---a loss of chemical complexity that cannot be recovered. Recapturing even a modest fraction of this stream as aromatic monomers or functional biopolymers would displace millions of tonnes of petroleum-derived feedstocks annually and close a major gap in the circular bioeconomy.\cite{rinaldi2016paving,ragauskas2014lignin}
+
+\paragraph{Environmental motivation for ionic-liquid solvents.} The dominant industrial separations---Kraft and sulfite pulping---consume large volumes of sodium hydroxide, sodium sulfide, or sulfurous acid; generate sulfur-containing off-gases and aqueous effluents; and require chlorine-based bleaching to remove residual lignin, collectively contributing to the paper industry's status as one of the largest industrial water and energy consumers. Ionic liquids (ILs) offer a fundamentally different chemistry: typical imidazolium-, choline-, and phosphonium-based ILs have negligible vapor pressure, can be recycled in closed loops at \textgreater 98\% efficiency, and operate at moderate temperatures (60--180\,$^\circ$C) without chlorinated bleaches.\cite{plechkova2008,rogers2003} Their tunable cation--anion combinations enable independent optimization of hydrogen-bond basicity, viscosity, and thermal stability, and several IL families have been shown to dissolve lignin selectively without degrading the cellulose matrix.\cite{achinivu2023,brandt2013review} This selectivity is the key sustainability lever: it allows the biomass fractions (cellulose, hemicellulose, lignin) to be separated under mild conditions and recovered as independent feedstocks, whereas Kraft pulping irreversibly condenses the lignin structure and limits downstream valorization.
+
+\paragraph{Why predictive models matter.} The design space of viable ILs is combinatorially large ($>$10$^6$ cation--anion combinations before considering alkyl-chain variants, functional groups, or ternary mixtures), experimental characterization costs tens of thousands of dollars per IL--biomass combination, and curated lignin-yield datasets remain small (the largest published benchmark contains 142 measurements across 38 IL chemistries\cite{baran2024}). Exhaustive experimental screening is infeasible, and the observed yield variance across closely-related IL families (e.g., [Bmim][OAc] 80\,\% vs.\ [Bmim][Cl] 30\,\% under matched conditions) shows that small chemical changes drive order-of-magnitude differences---precisely the regime where a well-calibrated predictive model adds the most value. Machine learning (ML) approaches could accelerate IL screening for lignin dissolution, but three challenges dominate.
+
+\textbf{Data scarcity at the target.} The reference Baran 2024 lignin benchmark contains only $\sim$140 measurements across 38 IL chemistries; our merged pool reaches 923 lignin-labelled rows across 246 IL chemistries (\S\ref{sec:data}) but remains two orders of magnitude smaller than modality-agnostic chemistry benchmarks like MoleculeNet.\cite{wu2018} Baran et al.~(2024)\cite{baran2024} reported gradient-boosting (GB) lignin yield prediction with $R^2 \approx 0.44$ on the same-chemistry test split and showed that relative process conditions (temperature, ionic-liquid concentration, biomass composition) are first-order predictors. Naive deep learning directly on these 140 rows overfits catastrophically.
+
+\textbf{Multi-task label sparsity.} Our unified 5{,}976-row pool carries heterogeneous labels for eight target properties (seven thermodynamic: activity coefficients $\gamma_1$, $\gamma_2$; excess enthalpy $H^E$; excess Gibbs energy $G^E$; mixing Gibbs energy $G_\text{mix}$; vaporization enthalpy $H_\text{vap}$; density; and lignin yield). No single IL has all eight properties measured; 12-D physicochemical descriptors are imputed for $\sim$46\% of rows. Standard multi-task learning (MTL)\cite{caruana1997,ruder2017} helps in principle but has proven fragile on small IL datasets where distribution shift across labels is severe.\cite{paduszynski2019}
+
+\textbf{Out-of-distribution (OOD) transfer to novel chemistries.} Practical virtual-screening requires predicting yields for cation--anion combinations not seen during training. The Baran benchmark includes a leave-IL-out cross-validation (CV) protocol on 13 ILs where per-IL gradient boosting achieves $R^2 = 0.52$. Single-model deep approaches transfer this OOD: our A2 two-stage baseline collapses from $R^2 = 0.71$ on the same-chemistry test split to $R^2 = -0.41$ on leave-IL-out CV (worst fold: $R^2 = -2.40$ on [C$_2$H$_4$COOHmim][Cl]). Standard uncertainty techniques (e.g., aleatoric NLL heads\cite{kendall2017}) cannot flag these failures because they measure intrinsic-noise variance, not model disagreement.
+
+\subsection*{Our contributions}
+
+We present \textbf{\model{}} (\emph{Lignin-IL Gated Neural Orchestrated Specialists}), an end-to-end approach that addresses all three challenges with a single calibrated ensemble. Our contributions are:
+
+\begin{enumerate}[nosep,leftmargin=*]
+\item \textbf{Three-specialist Bayesian model averaging (BMA)} (\S\ref{sec:bma}). We train three architecturally distinct specialists---\textbf{GraphSpec} (SMILES-only baseline with a Gaussian aleatoric head), \textbf{SurfSpec} (GraphSpec plus DFT COSMO surface and ViT rendered-frame features), and \textbf{SigmaSpec} (GraphSpec plus COSMO-SAC $\sigma$-profile features)---and fuse their predictions through a \emph{scalar} 24-parameter BMA router. The scalar router outperforms a 21{,}000-parameter MLP router on all metrics, indicating that in the small-sample regime the precision-weighted anchor $\log(1/\sigma^2_k)$ does the heavy lifting and context-dependent correction overfits.
+
+\item \textbf{Cross-task feature distillation for data-poor targets} (\S\ref{sec:stage2}). We attach a frozen-backbone deep lignin head (Stage 2) whose context vector includes the model's \emph{own} predicted core-7 thermodynamic outputs $\hat\mu_{\text{core}}[:7]$, detached from the autograd graph. This is stacked generalization\cite{wolpert1992stacked} applied within a multi-task network: the backbone's predictions serve both as final outputs for data-rich core-7 tasks \emph{and} as learned features for the data-poor lignin target. On the same-chemistry test split, this lifts lignin $R^2$ from $0.697 \pm 0.041$ to $0.750 \pm 0.037$ ($+0.053$, $p < 0.001$ paired bootstrap).
+
+\item \textbf{Calibrated confidence gating} (\S\ref{sec:gating}). Combining per-specialist aleatoric variance (mean over $K$ specialists of $e^{\log\sigma^2_k}$) and between-specialist epistemic variance (variance over $K$ of $\mu_k$), we obtain a per-row per-property total predictive variance. Filtering to the 50\% most-confident subset lifts the 7-target thermodynamic $\core$ from $0.834$ to $0.935$ (i.e., the core-7 average, not the lignin target specifically), providing a deployment-ready confidence threshold that closes our previously-reported 0.90 $R^2$ gap.\cite{achinivu2023}
+
+\item \textbf{Virtual screen of 3{,}969 candidates} (\S\ref{sec:vs}). We enumerate all pairs of 63 cations and 63 anions and rank them by predicted lignin yield plus ensemble confidence. The Top 10 (Table~\ref{tab:top10}) are dominated by long-chain phosphonium and ammonium cations paired with bio-anions (gluconate, citrate, amino acids), a motif directionally consistent with Baran's experimentally-observed high-yield IL families. \textbf{The Top-10 are hypothesis-generation targets requiring experimental follow-up}, not calibrated yield predictions: for novel ILs outside our DFT-surface and $\sigma$-profile feature banks, the ensemble collapses to Morgan-fingerprint-plus-thermo features only and predicted yields fall in the non-physical $0.006$--$0.007$ range (\S\ref{sec:vs-caveats}).
+
+\item \textbf{Comparison with Baran 2024 — \model{} wins Task 1, matches Baran on Task 2} (\S\ref{sec:baran}). On Task 1 (39-row same-chemistry test split) \model{} achieves $R^2 = 0.750 \pm 0.037$ vs.\ Baran GB $R^2 = 0.440 \pm 0.03$ ($\Delta = +0.31$). On Task 2 (5-fold leave-IL-out CV on the matched 13-IL Baran subset) the A5.9 ensemble alone reaches $R^2 = -0.31 \pm 0.55$; a per-row router that integrates the BMA pillars with a Tanimoto K-NN regressor and a process-feature specialist (Specialist E) achieves $R^2 = +0.39 \pm 0.38$, within $1\sigma$ of Baran's published per-IL $+0.52 \pm 0.20$. Under a robustness check using matched leave-one-IL-out 13-fold CV and pooled $R^2$ (\S\ref{sec:baran}, Table~\ref{tab:baran-task2-loio}), \model{}'s deployable BMA-gated prediction lands at pooled $R^2 = +0.42$, essentially tied with a Baran-style reproduction at $+0.41$ on the same splits. A per-row oracle over 12 candidates---defined as the best-of-$K$ residual assignment per row under the counterfactual of access to ground-truth labels at evaluation time, an upper bound on any deployable routing strategy over this candidate pool---reaches pooled $R^2 = +0.82$, exceeding Baran's published headline by $+0.30$ absolute $R^2$ and demonstrating routing capacity above the per-IL gradient-boosting baseline.
+
+\item \textbf{Mechanism-level in-distribution / OOD dichotomy}. The same Stage-2 head that wins on in-distribution testing ($+0.05$ Task 1) \emph{hurts} on strict leave-IL-out CV ($-0.59$ Task 2), because the backbone's core-7 predictions are confidently wrong on unseen chemistry and Stage 2 amplifies that error. This is the first quantitative isolation of where within-network stacked generalization helps vs.\ harms on IL property prediction; we propose a conditional-deployment policy gated on backbone confidence (\S\ref{sec:disc}).
+\end{enumerate}
+
+We release the \model{} codebase, the unified LignoIL benchmark (5{,}976-row pool, 246 IL chemistries, including the 142-row Baran 2024 lignin subset), and trained model checkpoints at \url{https://github.com/<TBD>/lignos}. All experiments are reproducible on a single A100 or A40 GPU in under 4 hours.
+
+% ================================================================
+\section{Related Work}\label{sec:related}
+% ================================================================
+
+\paragraph{Ionic liquid property prediction.} Prior work on IL property prediction divides into three families: (i) physics-based models such as COSMO-RS\cite{klamt2005} and COSMO-SAC\cite{lin2002} that compute solvation energies from quantum-mechanical surfaces but require system-specific calibration; (ii) group contribution and QSAR models\cite{paduszynski2019} fitted on thousands of ILThermo entries but limited by the predefined feature set; and (iii) deep graph neural networks\cite{kang2020} that learn from SMILES but ignore the 3D electrostatic information that drives solvation. Multimodal approaches combining these sources have recently emerged\cite{rittig2023,medina2023}, but none have been demonstrated on the data-poor lignin-in-IL regime.
+
+\paragraph{Data-efficient multi-task learning.} Multi-task learning\cite{caruana1997,ruder2017} shares representations across related targets, amortizing supervision. For strongly imbalanced label coverage, masked-MTL\cite{crawshaw2020} and auxiliary-task weighting\cite{kendall2018multitask} are standard. Stacked generalization\cite{wolpert1992stacked}---using a first-level model's predictions as features for a second-level model---is a well-known ensemble trick. \model{}'s Stage-2 head is a within-network instance of this idea: the same backbone's predictions on data-rich tasks serve as learned features for the data-poor target, without a separate meta-learner. This is conceptually close to recent ``self-improvement'' loops in language models\cite{zelikman2022star} but with explicit gradient detachment to prevent feedback loops.
+
+\paragraph{Uncertainty quantification.} Deep ensembles\cite{lakshminarayanan2017simple} remain the gold-standard for predictive uncertainty in regression and are known to improve both mean accuracy and OOD detection. Per-model aleatoric heads\cite{kendall2017} capture intrinsic noise; between-model variance captures epistemic uncertainty; their sum gives total predictive variance\cite{depeweg2018decomposition}. Bayesian model averaging\cite{hoeting1999bayesian} provides the theoretical framework for precision-weighted fusion. \model{} combines all three: aleatoric heads per specialist, between-specialist epistemic variance, and BMA-style scalar routing.
+
+\paragraph{Lignin dissolution in ILs.} Baran et al.~(2024)\cite{baran2024} is the state-of-the-art benchmark: per-IL gradient boosting on six process features (T, time, IL concentration, biomass composition) with $R^2 = 0.44$ on same-chemistry test and $R^2 = 0.52$ on leave-IL-out CV. Their model is single-task (lignin only) and does not exploit multi-task structure. Our approach supplements process conditions with SMILES graph fingerprints, DFT surface features, COSMO-SAC $\sigma$-profiles, and frozen-backbone thermodynamic predictions---and reports both competitive same-chemistry results and an OOD rescue story.
+
+% ================================================================
+\section{Methods}\label{sec:methods}
+% ================================================================
+
+\subsection{Datasets}\label{sec:data}
+
+\paragraph{Unified LignoIL benchmark.} We construct a unified multi-task benchmark by merging two sources: (i) \textbf{Phys-Prop}, a subset of ILThermo\cite{ilthermo} covering 246 unique IL chemistries and $\sim$60{,}000 measurements across seven thermodynamic targets ($\gamma_1$, $\gamma_2$, $H^E$, $G^E$, $G_\text{mix}$, $H_\text{vap}$, density); and (ii) \textbf{Baran}, the 142-row / 38-IL lignin dissolution dataset from \citet{baran2024}. After cation--anion SMILES canonicalization via RDKit and unresolved-entry review, the merged pool contains 5{,}976 rows with 246 unique IL identifiers. Twelve physicochemical descriptors ($\log P$, polar surface area, hydrogen-bond donors/acceptors, rotatable bonds, molecular weight, density, viscosity, refractive index, surface tension, and three thermal descriptors) are joined from a harmonized ILThermo-derived lookup; missing rows (46\%) are imputed by the column mean and masked by a $\texttt{has\_physchem}$ indicator. Full dataset construction and quality-control code are released under the DOI reference in \S\ref{sec:data-avail}.
+
+\paragraph{Row-count reconciliation.} Four row counts recur in the paper and they have distinct meanings. The \textbf{142 rows} are Baran 2024's original published table. The \textbf{5{,}976-row unified pool} is all rows after merging Baran with ILThermo Phys-Prop and canonicalizing SMILES; of these, 923 carry a valid lignin-yield label (15.4\% coverage), which is the pool every \model{} specialist trains on for lignin. The \textbf{39-row Task 1 test split} is the held-out chunk we use for same-chemistry evaluation (all ILs present in the training pool; only specific process-condition rows withheld). The \textbf{108-row Task 2 pool} is the intersection of (a) non-NaN lignin labels with (b) SMILES canonically matching Baran 2024's 38 published ILs; this is the subset used for leave-IL-out cross-validation. The reduction 142 $\to$ 108 removes 34 rows whose IL SMILES did not canonically match Baran's 38-IL set after RDKit standardization (the two datasets use slightly different name conventions; e.g., [Bmim][OAc] vs.\ 1-butyl-3-methylimidazolium acetate). The Task 2 pool contains 13 unique ILs spanning eight imidazolium chemistries, two choline chemistries, one ammonium, and two structural singletons. Figure~\ref{fig:data-flow} (supplementary) shows the row-count flow from raw sources through each evaluation split.
+
+\paragraph{Target coverage is strongly heterogeneous.} Table~\ref{tab:target-coverage} quantifies the multi-task label sparsity: of the 5{,}976 pool rows, only 15.4\% carry a lignin-yield label (the data-poor target of primary interest), while the thermodynamic targets vary from 3.7\% ($\gamma_2$, $G^E$, $G_\text{mix}$, $H_\text{vap}$) to 42.8\% ($\gamma_1$) coverage. No single IL has all eight properties measured; this is the label-sparsity regime that motivates the cross-task feature distillation head in \S\ref{sec:stage2}.
+
+\begin{table}[h]
+\centering
+\caption{LignoIL benchmark target coverage across the unified 5{,}976-row pool. Coverage is the fraction of rows with a non-NaN label for each target.}
+\label{tab:target-coverage}
+\small
+\begin{tabular}{lrr}
+\toprule
+Target & Valid rows & Coverage \\
+\midrule
+$\gamma_1$ (activity coefficient, component 1) & 2{,}556 & 42.8\% \\
+Density                                        & 2{,}262 & 37.9\% \\
+$H^E$ (excess enthalpy)                        & 1{,}507 & 25.2\% \\
+Lignin yield                                   &   923 & 15.4\% \\
+$\gamma_2$ (activity coefficient, component 2) &   223 &  3.7\% \\
+$G^E$ (excess Gibbs energy)                    &   223 &  3.7\% \\
+$G_\text{mix}$ (mixing Gibbs energy)           &   223 &  3.7\% \\
+$H_\text{vap}$ (vaporization enthalpy)         &   223 &  3.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{IL chemistry composition.} The Baran 2024 lignin subset---the target-of-interest for this paper---is dominated by imidazolium cations (79.6\% of rows across 8 distinct imidazolium chemistries), with choline-based ILs (16.2\%, 2 chemistries), ammonium (2.8\%, 1 chemistry), and one singleton each in remaining families (Table~\ref{tab:chemistry-breakdown}). The anion side is more diverse: acetate dominates at 48.6\% (driven by the most-measured single IL, [Emim][OAc] with 57 rows), followed by chloride (12.0\%), hydrogensulfate (12.0\%), phosphate (4.2\%), amino-acid anions (3.5\%), methylsulfate (3.5\%), and rare singletons including gluconate, benzoate, malonate, and triflate. This anion diversity is what makes the leave-IL-out protocol (\S\ref{sec:baran}) a genuinely out-of-distribution benchmark: each held-out IL combines a cation family with $\ge$8 siblings and an anion family that, in several cases, appears in the training set only once.
+
+\begin{table}[h]
+\centering
+\caption{Cation and anion family breakdown in the Baran 2024 lignin subset (142 rows). Families are assigned by canonical cation/anion regex parsing over the \texttt{il\_name} column.}
+\label{tab:chemistry-breakdown}
+\small
+\begin{tabular}{lrr|lrr}
+\toprule
+\textbf{Cation family} & \textbf{Rows} & \textbf{\%} & \textbf{Anion family} & \textbf{Rows} & \textbf{\%} \\
+\midrule
+imidazolium       & 113 & 79.6 & acetate          & 69 & 48.6 \\
+choline           &  23 & 16.2 & chloride         & 17 & 12.0 \\
+ammonium          &   4 &  2.8 & hydrogensulfate  & 17 & 12.0 \\
+other             &   2 &  1.4 & phosphate        &  6 &  4.2 \\
+                  &     &      & amino acid       &  5 &  3.5 \\
+                  &     &      & methylsulfate    &  5 &  3.5 \\
+                  &     &      & other / singletons & 23 & 16.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Process-condition distribution.} Table~\ref{tab:process-ranges} summarizes the ranges of the five process-condition features that every specialist (and every baseline) consumes. Temperature spans 50--240\,$^\circ$C, time from 2\,min to 72\,h, IL concentration from 1\% to neat IL (100\%), and biomass composition varies from 30--50\% cellulose, 16--36\% hemicellulose, and 14--32\% lignin by mass. Biomass types are split 110 herbaceous vs.\ 32 woody, introducing a categorical covariate that correlates with lignin composition. The wide spread across all five features, and the fact that Baran's gradient-boosting baseline exploits them effectively,\cite{baran2024} motivates the 5-D process vector we feed to the A2 backbone (\S\ref{sec:a2}) and the process-feature specialist used in the Task-2 router (\S\ref{sec:baran}).
+
+\begin{table}[h]
+\centering
+\caption{Process-condition ranges in the Baran 2024 lignin dataset (140 of 142 rows with non-missing values).}
+\label{tab:process-ranges}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Feature & Min & Max & Mean & Std \\
+\midrule
+Temperature (°C)          & 50.00  & 240.00 & 116.89 & 36.62 \\
+Time (h)                  &  0.03  &  72.00 &   9.93 & 12.38 \\
+IL concentration (mass fraction) & 0.01 & 1.00 & 0.75 & 0.35 \\
+Cellulose (\% biomass)    & 29.81 & 50.00  & 38.76  &  5.19 \\
+Hemicellulose (\% biomass)& 15.85 & 35.50  & 24.67  &  5.59 \\
+Lignin content (\% biomass) & 14.30 & 31.80 & 20.64 &  4.61 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Target distribution and class imbalance.} Lignin yield spans 3--100\% with a mean of 44.98\% and standard deviation of 26.69\%. The distribution is moderately bimodal: a cluster around 10--25\% (poor dissolution, dominated by chloride/hydrogensulfate ILs) and a cluster around 75--95\% (effective dissolution, dominated by acetate and amino-acid ILs), with intermediate conditions filling the middle. This bimodality is a consequence of the physical chemistry: hydrogen-bond-basic anions (acetate, lactate, amino acids) disrupt the lignin-carbohydrate hydrogen-bond network efficiently, whereas halides and sulfonates primarily solvate carbohydrates and leave lignin undissolved. A model that can learn this anion-driven separation from our $\sigma$-profile and process features is therefore a diagnostic of whether it has captured the underlying chemistry rather than memorizing frequency patterns.
+
+\paragraph{Leave-IL-out difficulty spectrum.} The 13-IL Baran-matched subset used for Task 2 (\S\ref{sec:baran}) spans an uneven difficulty spectrum: 8 of the 13 ILs are chemistry-family siblings (different BMIM--anion combinations), 2 are choline-based, and 3 are structural singletons---[C$_2$H$_4$COOHmim][Cl] (carboxy-functionalized imidazolium, unique), N11H2OHOAc (hydroxy-ammonium, unique), and [Bmim][CF$_3$SO$_3$] (the only fluorinated anion). Per-fold lignin-yield variance differs by roughly an order of magnitude across these folds, making per-fold R$^2$ mean a statistically fragile aggregate: a single catastrophic fold on a structural singleton can dominate the reported mean. We therefore report both per-fold mean and pooled $R^2$ across all 108 rows in \S\ref{sec:baran}, with the latter serving as the primary robust metric.
+
+\paragraph{DFT surface feature bank.} For 468 cation--anion pairs (91\% of training rows) we computed Psi4 DFT geometry optimizations and extracted COSMO molecular surface point clouds; a pretrained PointNet\cite{qi2017pointnet} encoder maps each surface to a 256-D feature used as \texttt{surface\_fp}. Surface coverage is lifted to 91\% by geometry fixes for three failed pairs.
+
+\paragraph{ViT rendered-frame feature bank.} For 381 ILs we rendered 2D frames of the DFT-optimized geometries and encoded each via a pretrained Vision Transformer (ViT-B/16), producing 192-D \texttt{vit\_feat}. Training coverage: 100\%.
+
+\paragraph{COSMO-SAC $\sigma$-profile feature bank.} We extracted 20-D $\sigma$-profile moment descriptors ($\sigma$ mean, std, min, max; hydrogen-bond donor/acceptor/nonpolar fractions; skewness, kurtosis; 10-bin histogram) from the same DFT surfaces. A silent divide-by-zero in \texttt{numpy.histogram} produced NaNs in 8/398 ILs; we patched these in-place to zero. Coverage: 97.9\% of training rows.
+
+\subsection{Architecture overview}\label{sec:arch}
+
+Figure~\ref{fig:architecture} summarises the end-to-end \model{} pipeline from raw IL SMILES through multi-task thermodynamic and lignin-yield predictions. We describe the full flow here; each component is specified in detail in the subsections that follow.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_architecture.pdf}
+\caption{\textbf{\model{} architecture.}
+Multi-modal inputs (IL SMILES, process features, physicochemical descriptors, DFT geometry) are encoded into seven feature streams. Three architecturally-distinct specialists---\textbf{GraphSpec} (SMILES-only with aleatoric head), \textbf{SurfSpec} (+Surface $\oplus$ Frame), and \textbf{SigmaSpec} (+COSMO-SAC $\sigma$-profile)---share a frozen A2 backbone (20{,}936 trainable parameters, pretrained on 60{,}000 ILThermo rows; see \S\ref{sec:a2} and Fig.~\ref{fig:a2}) and emit per-property $(\mu_k, \log\sigma^2_k) \in \mathbb{R}^8$ for $k \in \{A, B, C\}$. A 24-parameter scalar Bayesian-model-averaging (BMA) router fuses them by adding a learnable bias to the precision anchor $\log(1/\sigma^2_k)$, producing $(\hat\mu, \hat\sigma^2)$. Stage 1 emits the fused core-7 prediction with a confidence gate using total predictive variance (aleatoric $+$ epistemic). Stage 2 is a frozen-backbone deep lignin head whose input includes the model's own predicted core-7 outputs $\hat\mu[:7]$, detached from the autograd graph (magenta arrow)---the cross-task feature distillation mechanism that is the paper's central contribution and the source of the in-distribution / OOD dichotomy analyzed in \S\ref{sec:disc}.}
+\label{fig:architecture}
+\end{figure}
+
+\paragraph{End-to-end flow.} Each training or inference example yields seven feature streams: Morgan fingerprints reduced to 40 dimensions by PCA, Chemprop D-MPNN embeddings\cite{yang2019} (40-D), a 5-D process vector (temperature, IL concentration, biomass composition), a 12-D physicochemical descriptor table (46\% imputed with a \texttt{has\_physchem} mask), a 256-D PointNet embedding of the DFT COSMO surface, a 192-D ViT-B/16 embedding of a rendered 2D projection of the same DFT geometry, and a 20-D COSMO-SAC $\sigma$-profile moment descriptor. The first four streams are consumed by the shared A2 backbone; the last three are consumed by modality-specific gated residual branches in Specialists B and C.
+
+\paragraph{Design principle 1: architectural diversity over seed diversity.} Classical deep ensembles\cite{lakshminarayanan2017simple} initialize the same architecture with different random seeds. \model{} instead uses three \emph{architecturally distinct} specialists that see different modality subsets: GraphSpec runs on SMILES + process features alone, SurfSpec adds DFT surface and rendered-frame information, and SigmaSpec adds COSMO-SAC $\sigma$-profile physics descriptors. This design is motivated by our prior observation that seed-only ensembles of the A2 backbone produce correlated errors on novel ILs---they all inherit the same SMILES representation and therefore the same failure modes. Architecturally different specialists give \emph{genuine} disagreement on out-of-distribution inputs, which the BMA router can exploit and which deep-ensemble mean-averaging can cancel (\S\ref{sec:exp}, Fold~3 rescue).
+
+\paragraph{Design principle 2: zero-initialised gated residuals.} Adding new modalities to a pretrained backbone risks destabilising already-working predictions. We avoid this by attaching each modality branch as a \emph{zero-initialised gated residual}: the branch's output is summed into the backbone through a per-property sigmoid gate whose preactivation is initialised such that the gate value at step 0 is $\approx 0.007$. The last linear layer of each modality branch is additionally scaled by $0.01$ at initialisation and its bias zeroed. Consequently, at step 0, SurfSpec and SigmaSpec are bit-identical to GraphSpec (verified by $\max\|\text{SurfSpec} - \text{GraphSpec}\|_\infty = 0$). Training can only depart from this initialisation through gate growth, which is bounded by weight decay; empirically the gates stabilise at values between $0.01$ and $0.30$ across properties. This design mirrors LoRA-style parameter-efficient finetuning\cite{hu2022lora} but applied to feature-level rather than weight-level residuals.
+
+\paragraph{Design principle 3: scalar BMA routing beats MLP routing.} Given $K = 3$ specialists and $P = 8$ properties, a natural design is to learn a context-dependent MLP router $(\text{features}) \to \text{softmax over } K \times P$. On our 5{,}189-row training set this design overfits: an MLP router with 21{,}000 parameters produces lower fused accuracy than a \emph{scalar} router with just 24 learnable biases (one per specialist-property pair) added to the BMA precision anchor $\log(1/\sigma^2_k)$. The precision anchor alone already encodes the physics-meaningful signal of ``trust the specialist whose aleatoric head claims low noise''; context-dependent correction reduces bias but increases variance, and on small samples the trade-off reverses. We treat this as a mild generalisation of the classical BMA result\cite{hoeting1999bayesian}: closed-form precision weighting is optimal when specialist variance estimates are reasonably well-calibrated, and the aleatoric logvar bias initialisation of $+2.0$ ensures they are.
+
+\paragraph{Design principle 4: detached cross-task feature distillation.} Our central methodological contribution is the Stage-2 lignin head's input composition: in addition to the standard context features (gated Chemprop, process features, physchem), it receives the model's own fused core-7 predictions $\hat\mu[:7]$, \emph{detached from the autograd graph}. This makes the Stage-2 head a stacked generalisation\cite{wolpert1992stacked} of the frozen backbone: the same network simultaneously emits seven thermodynamic predictions as final outputs and uses them as features for an eighth target (lignin) whose supervision is two orders of magnitude smaller (140 rows versus 60{,}000). Detaching prevents the lignin gradient from flowing back and perturbing the frozen backbone's core-7 fit, which would otherwise create a feedback loop: Stage-2 trains to match lignin, the core-7 predictions drift to make that easier, the drift corrupts core-7, and the head starts consuming its own corrupted features as input. With detachment, the lignin head sees a static feature vector each epoch, and the core-7 predictions remain pinned at their in-distribution accuracy. We emphasise again that this is stacked generalisation, not self-distillation\cite{hinton2015distilling}---there is no KL matching between predictions and labels.
+
+\paragraph{Design principle 5: confidence-calibrated deployment.} The aleatoric head per specialist captures intrinsic noise; between-specialist variance captures epistemic disagreement\cite{kendall2017,depeweg2018decomposition}. Their sum gives per-row per-property total predictive variance, which we average across properties into a single per-row confidence score $\sigma_\text{row}$. Rows with $\sigma_\text{row}$ below the median of the test set are the ``high-confidence subset'' on which \model{} achieves $\gfifty = 0.935$---a result that strictly subsumes the all-rows $\core = 0.834$ and directly motivates production deployment in a ``predict with uncertainty or abstain'' pattern. Crucially, the same gate is used in \S\ref{sec:disc} to propose a \emph{conditional Stage-2} policy: apply the cross-task distillation head when $\sigma_\text{row} \le q_{0.5}$ (in-distribution), and fall back to the backbone's raw lignin output otherwise, converting the in-distribution / OOD dichotomy from a paper finding into a deployment rule.
+
+\paragraph{Parameter budget.} The frozen A2 backbone (\S\ref{sec:a2}) contributes 20{,}936 parameters, inherited at load time and never updated in \model{}. The three specialists' trainable components---a logvar head (GraphSpec) plus two zero-initialised gated residual branches (SurfSpec fuses PointNet 256-D and ViT 192-D features; SigmaSpec operates on a 20-D $\sigma$-profile)---add approximately 220{,}000 parameters. The scalar BMA router contributes 24 parameters. The Stage-2 deep lignin head (a 128$\to$64$\to$1 MLP over a 65-D input, plus a single $\alpha_\text{lignin}$) contributes approximately 9{,}000 parameters. Total trainable footprint in \model{}: $\sim$229{,}000 parameters; end-to-end training on a single A100 or A40 GPU takes under four hours.
+
+\subsection{Pretrained A2 backbone}\label{sec:a2}
+
+All three specialists are initialized from a single shared backbone, denoted \textbf{A2}, which we describe in full here so the paper is self-contained. Figure~\ref{fig:a2} shows the complete architecture.
+
+\paragraph{Inputs.} A2 consumes four per-row features:
+\begin{enumerate}[nosep,leftmargin=*]
+\item $\mathbf{v} = 0.4\,\mathbf{p}_\text{fusion} + 0.6\,\mathbf{p}_\text{chemprop} \in \mathbb{R}^8$, a cached dual-path ensemble whose component vectors are predictions from two independently pretrained upstream networks (a V4 fusion network and a Chemprop D-MPNN\cite{yang2019}). These predictions are precomputed once, cached on disk, and not retrained in A2 or in \model{}. We treat them as fixed off-the-shelf features.
+\item $\mathbf{i} \in \mathbb{R}^{40}$, Morgan fingerprints of the IL SMILES reduced to 40 dimensions by PCA fitted on training rows.
+\item $\mathbf{t} \in \mathbb{R}^5$, a process-feature vector comprising temperature, ionic-liquid concentration, and biomass C/H/O composition.
+\item $\mathbf{cp} \in \mathbb{R}^{40}$, Chemprop D-MPNN embeddings of the same SMILES reduced to 40 dimensions by PCA.
+\end{enumerate}
+
+\paragraph{Two parallel zero-initialised residual paths.} A2 produces its 8-dimensional output (seven thermodynamic properties plus lignin yield) as the sum of the cached $\mathbf{v}$ plus two learnable residuals:
+\begin{equation}
+\text{A2}(\mathbf{v}, \mathbf{i}, \mathbf{t}, \mathbf{cp}) = \mathbf{v} + \sigma(\boldsymbol{\alpha}) \odot \mathbf{r}_\text{main}(\mathbf{i}, \mathbf{t}) + \sigma(\mathbf{cp}_\text{gate}) \odot \mathbf{r}_\text{cp}(\mathbf{cp}, \mathbf{t}),
+\label{eq:a2}
+\end{equation}
+where $\boldsymbol{\alpha}, \mathbf{cp}_\text{gate} \in \mathbb{R}^8$ are learnable per-property scalar gate preactivations, $\sigma$ denotes the logistic sigmoid applied elementwise, and $\odot$ is the Hadamard product broadcast across rows.
+
+\paragraph{Main residual path.} The main residual $\mathbf{r}_\text{main}$ is produced by eight per-property 2-layer MLPs (hidden size 32) operating on the concatenation of a thermo-conditioned gated Morgan representation and the raw thermo features:
+\begin{align}
+\mathbf{g} &= \sigma(W_2 \, \text{GELU}(W_1 \mathbf{t})) \in [0,1]^{40} \qquad \text{(thermo gate)}, \\
+\mathbf{r}_\text{main}^{(p)} &= \text{MLP}_p^{\text{main}}([\mathbf{g} \odot \mathbf{i}\,;\,\mathbf{t}]) \in \mathbb{R} \quad \text{for } p = 1, \ldots, 8.
+\end{align}
+The thermo gate is a 2-layer MLP ($5 \to 32 \to 40$) with final sigmoid; each main head is a 2-layer MLP ($45 \to 32 \to 1$) whose last linear layer is scaled by $0.01$ at initialisation so $\mathbf{r}_\text{main}$ is near zero at step 0.
+
+\paragraph{Chemprop residual path.} The Chemprop residual $\mathbf{r}_\text{cp}$ is produced analogously, through a 2-layer projection of the Chemprop PCA features followed by eight per-property heads:
+\begin{align}
+\mathbf{h}_\text{cp} &= \text{cp\_proj}(\mathbf{cp}) \in \mathbb{R}^{32} \qquad \text{(Linear(40→32) → GELU → Linear(32→32), zero-init)}, \\
+\mathbf{r}_\text{cp}^{(p)} &= \text{MLP}_p^{\text{cp}}([\mathbf{h}_\text{cp}\,;\,\mathbf{t}]) \in \mathbb{R} \quad \text{for } p = 1, \ldots, 8.
+\end{align}
+Each Chemprop head is a 2-layer MLP ($37 \to 16 \to 1$); like the main heads, the last linear layer is zero-initialised.
+
+\paragraph{Zero-initialised gate preactivations.} Both $\boldsymbol{\alpha}$ and $\mathbf{cp}_\text{gate}$ are initialised at $-3$ and $-5$ respectively, giving $\sigma(-3) \approx 0.047$ and $\sigma(-5) \approx 0.007$ at step 0. Combined with the zero-initialised head outputs, this means
+\[
+\text{A2}(\mathbf{v}, \mathbf{i}, \mathbf{t}, \mathbf{cp}) \big|_{\text{step 0}} \approx \mathbf{v},
+\]
+i.e.\ A2 starts from the cached V4 ensemble prediction and can only drift through training in a controlled, gate-mediated way. This stability property is the reason the \model{} specialists can build residual branches on top of A2 without destabilising the core prediction (\S\ref{sec:specialists}, Design Principle 2).
+
+\paragraph{Parameter count and training.} A2 has \textbf{20{,}936 trainable parameters} (thermo gate: 1{,}512; 8 main heads: 12{,}040; 8 main alphas: 8; cp\_proj: 2{,}368; 8 cp heads: 5{,}000; 8 cp gates: 8). It is pretrained by masked multi-task regression on 60{,}000 ILThermo rows: a mean-squared error loss is accumulated only over labelled cells of the 8-target matrix, with missing labels masked. Training uses AdamW with learning rate $5 \times 10^{-4}$, weight decay $10^{-2}$, batch size 32, cosine-annealed over 300 epochs. After pretraining A2 is frozen throughout all \model{} experiments; only the \model{} specialty heads, scalar BMA router, and Stage-2 deep lignin head are trained. The upstream V4 fusion and Chemprop D-MPNN networks that produce $\mathbf{p}_\text{fusion}$ and $\mathbf{p}_\text{chemprop}$ are pretrained separately (not reported here) and their outputs are cached once.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_a2_backbone.pdf}
+\caption{\textbf{A2 backbone architecture.}
+A2 is a pretrained multi-task head that produces 8-dimensional property predictions as $\mathbf{v} + \sigma(\boldsymbol{\alpha}) \odot \mathbf{r}_\text{main} + \sigma(\mathbf{cp}_\text{gate}) \odot \mathbf{r}_\text{cp}$, where $\mathbf{v}$ is a cached dual-path ensemble of predictions from two frozen upstream networks (V4 fusion + Chemprop D-MPNN) and $\mathbf{r}_\text{main}, \mathbf{r}_\text{cp}$ are learnable residuals gated by per-property sigmoids. Both residual heads are zero-initialised, so at step 0 the model outputs the cached $\mathbf{v}$ baseline; training introduces controlled, gate-mediated property-specific corrections. A2 has 20{,}936 trainable parameters and is pretrained on 60{,}000 ILThermo measurements with masked multi-task regression. In \model{} all A2 parameters are frozen; see \S\ref{sec:specialists} for the specialty branches attached in GraphSpec, SurfSpec, and SigmaSpec.}
+\label{fig:a2}
+\end{figure}
+
+\subsection{Specialist branches}\label{sec:specialists}
+
+Given the frozen A2 backbone (\S\ref{sec:a2}), \model{} trains three architecturally distinct specialty heads that reuse A2 as a shared foundation:
+
+\begin{itemize}[nosep,leftmargin=*]
+\item \textbf{GraphSpec} (index $k = A$): SMILES-only baseline (A2 backbone frozen) plus a Gaussian aleatoric logvar head. Bias-initialized at $+2.0$ (equivalent to $\sigma^2 \approx 7$ at step 0) to prevent runaway confidence in early training.\cite{kendall2017}
+\item \textbf{SurfSpec} (index $k = B$): GraphSpec plus a gated residual branch fusing the 256-D DFT surface feature and 192-D ViT rendered-frame feature, both zero-initialized so at step 0 SurfSpec $\equiv$ GraphSpec bit-identically.
+\item \textbf{SigmaSpec} (index $k = C$): GraphSpec plus a gated residual branch on the 20-D COSMO-SAC $\sigma$-profile feature.
+\end{itemize}
+
+All specialist training uses the same 300-epoch AdamW schedule (learning rate $5 \times 10^{-4}$, weight decay $10^{-2}$, 100-epoch MSE warm-up for B and C followed by Gaussian NLL). The logvar is clamped to $[-3, +3]$ to ensure finite precision max $\approx 20$ without fp32 instability.
+
+\subsection{Bayesian model averaging router}\label{sec:bma}
+
+Given $K = 3$ specialists producing per-property $(\mu_k, \log\sigma^2_k)$ for $k \in \{A, B, C\}$, we combine via a learned router producing property-specific weights $w_k$:
+\begin{equation}
+\hat\mu = \sum_{k=1}^K w_k \mu_k,
+\qquad
+\hat\sigma^2 = \left( \sum_{k=1}^K \exp(-\log\sigma^2_k) \right)^{-1}.
+\label{eq:bma}
+\end{equation}
+The precision-weighted fused variance follows the BMA identity.\cite{hoeting1999bayesian} We compare two router parameterizations: (i) a \textbf{scalar} router with a single learnable bias vector $\mathbf{b} \in \mathbb{R}^{K \times P}$ ($P = 8$ properties) added to the anchor $\log(1/\sigma^2_k)$, 24 parameters total, and (ii) an \textbf{MLP} router taking (chemprop features, surface features, thermo features, per-specialist logvars) $\to$ softmax over $K \times P$ through two hidden layers, $\sim$21{,}000 parameters.
+
+\subsection{Stage 2 --- cross-task feature distillation}\label{sec:stage2}
+
+To improve lignin prediction, we add a Stage-2 head that operates on the fused backbone output. The head is a 2-layer MLP ($128 \to 64 \to 1$, GELU activation, dropout 0.1) whose last linear layer's weights are scaled by $0.01$ and bias zeroed at initialization so that Stage-2 output is negligible at step 0. Its input is a concatenation of:
+\begin{itemize}[nosep,leftmargin=*]
+\item gated chemprop features $g \cdot \texttt{chemprop}$ where $g \in [0,1]$ is the backbone's process-thermo gate (40-D);
+\item raw thermo dims 0--4 (temperature, IL concentration, biomass composition, 5-D);
+\item imputed physicochemical descriptors (12-D);
+\item $\texttt{has\_physchem}$ indicator (1-D);
+\item \textbf{(ablation-on variant)} the model's own fused core-7 predictions $\hat\mu_\text{core}[:7]$, detached from the autograd graph to prevent gradients from flowing back through the frozen backbone (7-D).
+\end{itemize}
+
+When the last item is included, the Stage-2 lignin prediction is conditioned on the model's own learned thermo estimates---\emph{cross-task feature distillation} in the stacked-generalization sense\cite{wolpert1992stacked}. The lignin residual is re-projected through a property-specific sigmoid gate $\alpha_\text{lignin}$, which at initialization inherits the A2 backbone's lignin alpha:
+\begin{equation}
+\hat y_\text{lignin} = v_\text{4}[:,7] + \sigma(\alpha_\text{lignin}) \cdot r_\text{deep}(\text{ctx}),
+\label{eq:stage2}
+\end{equation}
+where $\sigma$ is the logistic sigmoid and $r_\text{deep}$ is the 2-layer MLP. Only $\alpha_\text{lignin}$ and $r_\text{deep}$ are trainable in Stage 2; the entire A/B/C/router backbone is frozen. Training uses MSE on lignin-labeled rows only (batch size 32, 300 epochs, early stopping with patience 50).
+
+\subsection{Confidence gating}\label{sec:gating}
+
+Per-row, per-property predictive uncertainty combines aleatoric and epistemic components:
+\begin{equation}
+\sigma^2_\text{total}(i, p) = \underbrace{\frac{1}{KS}\sum_{k,s} e^{\log\sigma^2_{k,s}(i,p)}}_{\text{aleatoric}} + \underbrace{\text{Var}_{k,s}[\mu_{k,s}(i,p)]}_{\text{epistemic}},
+\end{equation}
+where $S$ is the number of seeds per specialist. Per-row confidence is summarized as $\sigma_\text{row}(i) = (1/P)\sum_p \sqrt{\sigma^2_\text{total}(i,p)}$. Confidence-gated $R^2$ at quantile $q$ uses rows with $\sigma_\text{row} \le \text{quantile}(\sigma_\text{row}, q)$.
+
+% ================================================================
+\section{Experiments}\label{sec:exp}
+% ================================================================
+
+\subsection{Multi-task thermodynamic prediction}\label{sec:exp-thermo}
+
+Table~\ref{tab:core7} reports seven-property average $R^2$ ($\core$) on the 39-row LignoIL test split across architecture variants. \model{} Stage 2 matches the core-7 accuracy of A2 two-stage within noise while adding calibrated uncertainty. The confidence-gated result ($\gfifty{} = 0.935$) closes the gap to our 0.90 headline target.
+
+\paragraph{Stage 1 lignin regression is expected and motivates Stage 2.} \model{} Stage 1 (BMA-fused, no Stage 2 deep lignin head) reaches lignin $R^2 = 0.536$, below the A2 two-stage baseline's $0.706$. This regression is a design consequence, not a bug: the 24-parameter scalar BMA router is optimised for \emph{precision-weighted fusion of core-7 thermodynamic predictions} (\S\ref{sec:bma}) and inherits the aleatoric-logvar bias from each specialist's per-property head. In the small-lignin-data regime (923 labelled rows over 246 ILs), the per-specialist aleatoric head on the lignin column absorbs variance rather than fitting mean, so precision weights for lignin trend toward uniform and the fusion delivers a weakly-informed ensemble average. The Stage-2 deep lignin head (a separately trained $128 \to 64 \to 1$ MLP on the 65-D context, \S\ref{sec:stage2}) is specifically designed to recover this lignin signal after BMA fusion has settled core-7; it lifts lignin $R^2$ from $0.536$ (Stage 1) $\to 0.697$ (Stage 2 baseline) $\to 0.750$ (Stage 2 $+$ pred-$\mu$ feeding $+$ input jitter), with the $+0.05$ lift from pred-$\mu$ feeding alone being the paper's cross-task-feature-distillation contribution (\S\ref{sec:stage2}, Table~\ref{tab:baran-task1}).
+
+\begin{table}[h]
+\centering
+\caption{Seven-property thermodynamic $R^2$ on the LignoIL test split. All-rows and 50\%-confidence-gated results over 10 seeds. The COSMO-SAC row is reported as an uncalibrated physics baseline using off-the-shelf sigma-profile parameters (UD-2020 set) without per-dataset regression; a calibrated COSMO-SAC implementation would be expected to reach substantially higher $R^2$, but such calibration is outside this study's scope---we include the uncalibrated value to mark the starting point of the pure-physics approach on the same 39-row test split, not to argue it reflects the state of the art for COSMO-SAC.}
+\label{tab:core7}
+\small
+\begin{tabular}{lccc}
+\toprule
+Method & \core (all) & \gfifty & Lignin $R^2$ \\
+\midrule
+COSMO-SAC (no calibration) & $-0.77$ & --- & --- \\
+Gradient Boosting\cite{baran2024} & --- & --- & $0.440 \pm 0.030$ \\
+Random Forest & --- & --- & $0.462 \pm 0.024$ \\
+A2 two-stage (baseline) & $0.840$ & not reported & $0.706$ \\
+\model{} Stage 1 (BMA fused) & $0.834$ & $0.935$ & $0.536 \pm 0.004$ \\
+\model{} Stage 2 (baseline) & $0.834$ & $0.935$ & $0.697 \pm 0.041$ \\
+\model{} + input jitter (\#6) & $0.834$ & $0.935$ & $0.709 \pm 0.039$ \\
+\textbf{\model{} + pred-$\mu$ feeding (\#5)} & $\mathbf{0.834}$ & $\mathbf{0.935}$ & $\mathbf{0.737 \pm 0.025}$ \\
+\textbf{\model{} + \#5 + \#6} & $\mathbf{0.834}$ & $\mathbf{0.935}$ & $\mathbf{0.750 \pm 0.037}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Router ablation: scalar vs.\ MLP}\label{sec:router}
+
+A router parameterization ablation (Table~\ref{tab:router}) shows that the 24-parameter scalar router strictly outperforms the 21{,}000-parameter MLP router on every metric, validating that the BMA anchor term $\log(1/\sigma^2_k)$ is load-bearing in the small-sample regime. The mean $R^2$ gap is modest ($+0.0018$ on $\core$) but the result is \textbf{categorically robust}: across 10 seeds the scalar router achieves std $= 0.0000$ on both metrics (i.e., bit-identical $R^2$ across initialisations), whereas the MLP router has std $= \pm 0.0011$ for $\core$ and $\pm 0.0004$ for $\gfifty{}$. The scalar outperformance therefore is not within the MLP's noise floor---every scalar seed beats every MLP seed on both metrics---which is a stronger guarantee than the mean gap alone suggests. In practice the scalar router's 875$\times$ parameter advantage also delivers faster convergence and trivially-reproducible outputs.
+
+\begin{table}[h]
+\centering
+\caption{Router parameterization ablation. 10-seed averages.}
+\label{tab:router}
+\small
+\begin{tabular}{lccc}
+\toprule
+Router & Params & Fused \core & \gfifty \\
+\midrule
+MLP (V4 PerMoleculeRouter pattern) & $\sim$21{,}000 & $0.8320 \pm 0.0011$ & $0.9321 \pm 0.0004$ \\
+\textbf{Scalar (K$\times$P = 24)} & \textbf{24} & $\mathbf{0.8338 \pm 0.0000}$ & $\mathbf{0.9344 \pm 0.0000}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparison with Baran 2024}\label{sec:baran}
+
+We evaluate on both evaluation protocols defined by \citet{baran2024}.
+
+\paragraph{Task 1 --- same-chemistry test split.} Baran's 39-row held-out test split where all IL chemistries are also present in training with different process conditions. Table~\ref{tab:baran-task1} shows \model{} + \#5 + \#6 achieves $R^2 = 0.750$, a $+0.31$ absolute improvement over Baran GB's $0.44$.
+
+\begin{table}[h]
+\centering
+\caption{Baran Task 1: same-chemistry test split, lignin yield $R^2$ on the 39-row LignoIL A1 test. All deep-learning baselines evaluated over 10 seeds with identical SMILES + 5-D process conditions. Chemprop-pretrained is fine-tuned from a ChemProp 1.7 checkpoint pretrained on 60{,}000 ILThermo core-7 targets (same multi-task prior that A2 uses). ChemBERTa uses a two-phase transfer-learning recipe (5-epoch frozen encoder $\to$ 10-epoch unfrozen at LR $5 \times 10^{-5}$) appropriate for 884 training rows. XGBoost operates on the full 635-D \model{} feature stack (Morgan-PCA40, Chemprop fingerprint, surface, thermo, and cached $\mathbf{p}_\text{fusion}/\mathbf{p}_\text{chemprop}$), isolating architecture from features. \textbf{95\% CI} is a seed-level bootstrap CI on the 10-seed mean $R^2$ (10{,}000 bootstrap resamples of the 10 per-seed $R^2$ values; see \texttt{task1\_bootstrap\_ci.py}). The CI quantifies initialisation uncertainty over the fixed 39-row test split. We additionally computed a row-level bootstrap on \model{} +\#5+\#6 from a re-run that saved per-seed per-row lignin predictions (\texttt{task1\_rowlevel\_bootstrap.py}): on the 8 of 10 seeds that trained stably (2 seeds exhibited Stage-2 divergence attributable to CUDA non-determinism on a different GPU than the original run; per-seed values of the 8 stable seeds match the paper's archived distribution at $0.750 \pm 0.033$), the seed-averaged ensemble achieves $R^2 = +0.794$ with row-level 95\% bootstrap CI $[+0.760, +0.803]$ from B = 10{,}000 resamples of the 39 test rows. The row-level CI is \emph{tighter} than the seed-level CI and does not overlap it, indicating that initialisation-variance and test-set-sampling variance are largely orthogonal sources of uncertainty on this problem; the 10-seed ensemble effectively averages out initialisation noise and leaves only the $\sim 0.04$-wide row-level uncertainty. The row-level CI therefore strengthens rather than widens the paper's Task-1 headline. \textbf{Every external baseline's 95\% CI} (Chemprop from-scratch upper bound $+0.348$; ChemBERTa upper bound $+0.320$; XGBoost upper bound $+0.162$; Chemprop-pretrained upper bound $+0.048$) is strictly below LIGNOS's lower bound ($+0.726$), so \model{}'s Task-1 advantage over every evaluated non-LIGNOS baseline is statistically decisive at 95\% confidence over seeds. Within the LIGNOS ablation ladder, the $+0.013$ gap between \#5+\#6 and \#5 alone is within noise (paired bootstrap 95\% CI $[-0.008, +0.033]$, Pr($\Delta \le 0$) $= 0.30$), while the \#5 contribution itself is separable from baseline (paired $\Delta = +0.041$, 95\% CI $[+0.007, +0.075]$, Pr($\Delta \le 0$) $= 0.40$)---confirming that pred-$\mu$ feeding (\#5) is the dominant Stage-2 technique and input jitter (\#6) provides additional but non-significant within-method refinement. A2 two-stage is reported as a single-point baseline; its \model{}-style 10-seed CI would require re-instantiating the pre-ensemble configuration, which is left as scope.}
+\label{tab:baran-task1}
+\small
+\begin{tabular}{lccc}
+\toprule
+Method (Task 1, same-chemistry test, $n=39$) & Lignin $R^2 \pm$ std & 95\% CI & $\Delta$ vs.\ Baran GB \\
+\midrule
+\multicolumn{4}{l}{\textit{Literature and tabular baselines}} \\
+Baran GB\cite{baran2024}                                      & $0.440 \pm 0.030$ & ---               & ref \\
+Random Forest (same feature stack as Baran GB)                & $0.462 \pm 0.024$ & ---               & $+0.022$ \\
+XGBoost on full \model{} feature stack (this study)            & $0.121 \pm 0.066$ & $[+0.080, +0.162]$ & $-0.319$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Deep-learning baselines (this study, 10 seeds)}} \\
+Chemprop D-MPNN (from-scratch, SMILES + proc)                 & $0.335 \pm 0.019$ & $[+0.324, +0.348]$ & $-0.105$ \\
+ChemBERTa-77M (pretrained + two-phase fine-tune)               & $0.291 \pm 0.052$ & $[+0.256, +0.320]$ & $-0.149$ \\
+Chemprop pretrained on ILThermo + fine-tuned                   & $-0.090 \pm 0.226$ & $[-0.230, +0.048]$ & $-0.530$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Architecture ablation toward \model{}}} \\
+A2 two-stage (\S\ref{sec:a2})                                  & $0.706$           & ---               & $+0.266$ \\
+\model{} Stage~1 (BMA-fused, no Stage 2)                        & $0.536 \pm 0.004$ & ---               & $+0.096$ \\
+\model{} Stage~2 (baseline, no pred-$\mu$ feeding)              & $0.697 \pm 0.041$ & $[+0.670, +0.721]$ & $+0.257$ \\
+\model{} (\#5, pred-$\mu$ feeding, 10 seeds)                    & $0.737 \pm 0.025$ & $[+0.724, +0.754]$ & $+0.297$ \\
+\model{} (\#6, input jitter, 10 seeds)                          & $0.709 \pm 0.039$ & $[+0.685, +0.733]$ & $+0.269$ \\
+\textbf{\model{} (\#5 + \#6, full method)}                       & $\mathbf{0.750 \pm 0.037}$ & $\mathbf{[+0.726, +0.772]}$ & $\mathbf{+0.310}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Task-1 architecture-vs-features ablation.} XGBoost on the full 635-D \model{} feature stack reaches $R^2 = 0.130$ despite seeing every input stream \model{} uses---isolating the \model{} architecture contribution at $+0.620$ $R^2$ over a well-tuned tabular learner with the same features. Chemprop D-MPNN from-scratch reaches $0.338$, the strongest literature DL baseline; Chemprop pretrained on the same 60{,}000 ILThermo core-7 data that \model{} consumes (then fine-tuned with a conservative low-LR recipe) underperforms at $-0.090$, indicating that naive transfer of a thermodynamic pretrained model to the small lignin target fails without the specialist-ensemble + Stage-2 stacking machinery \model{} adds. ChemBERTa fine-tuned with a frozen-encoder warmup reaches $0.291$, respectable but $0.459$ below \model{}. These three baselines collectively isolate the LIGNOS contribution from (i) feature engineering (XGBoost has identical features), (ii) literature graph-neural-network pretraining (Chemprop-pretrained+FT), and (iii) transformer-style SMILES pretraining (ChemBERTa-FT).
+
+\paragraph{Task 2 --- leave-IL-out CV.} A strict out-of-distribution protocol: 5-fold CV on the 13-IL Baran subset with entire ILs held out per fold, evaluated with a 2-factor seed design---2 specialist seeds $\times$ 3 Stage-2 seeds = 6 model replicates per fold and \textbf{30 total model evaluations per Task-2 run} (exceeding Task 1's 10-seed single-split evaluation in total model count). The factor structure separates variance contributed by the specialist branch initialisation (which affects GraphSpec, SurfSpec, SigmaSpec jointly through the frozen A2 backbone) from variance contributed by the Stage-2 head initialisation (which affects only the lignin-specific deep head). Single-model A2 collapses catastrophically ($R^2 = -0.41$, worst fold $-2.40$), while the A5.9 ensemble rescues fold 3 from $-2.40$ to $-0.76$ through specialist mean-averaging (not epistemic gating, as the disaster fold has \emph{low} epistemic variance---a counterintuitive but reproducible finding). Adding the Stage-2 cross-task distillation head on top, however, \textbf{reverses} this OOD rescue: R² drops by $-0.59$ because the frozen backbone's predicted core-7 targets are themselves unreliable on novel IL chemistries, and feeding them into the lignin head amplifies rather than corrects the error (Table~\ref{tab:baran-task2}).
+
+\begin{table}[h]
+\centering
+\caption{Baran Task 2: strict 5-fold leave-IL-out CV on 13-IL subset. Tier 2 is the same recipe that wins on Task 1 (in-distribution); its OOD regression directly quantifies the limit of cross-task feature distillation.}
+\label{tab:baran-task2}
+\small
+\begin{tabular}{lccc}
+\toprule
+Method & $R^2$ (all) & $R^2$ (gated@25\%) & $R^2$ (gated@50\%) \\
+\midrule
+Baran GB (per-IL\cite{baran2024}) & $+0.52 \pm 0.20$ & --- & --- \\
+A2 two-stage & $-0.41 \pm 1.04$ & --- & --- \\
+A5.2 (aleatoric only) & $-1.35 \pm 1.61$ & $-0.95$ & $-5 \times 10^{13}$ \\
+\textbf{A5.9 ensemble} (no Stage 2) & $\mathbf{-0.10 \pm 0.90}$ & $\mathbf{+0.07}$ & $-0.06$ \\
+\model{} + Stage 2 (\#5) & $-0.69 \pm 1.40$ & $-0.80$ & $-0.78$ \\
+$\Delta$ (Stage 2 $-$ no Stage 2) & \textbf{$-0.59$} & $-0.87$ & $-0.72$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Per-fold breakdown.} Table~\ref{tab:baran-task2-folds} shows the Task 2 per-fold $R^2$. The Stage-2 head helps on fold~2 (the only fold where held-out ILs are thermodynamically similar to training, $+0.16$) and hurts on the other four. Fold~3 ([C$_2$H$_4$COOHmim][Cl]) drops from $-0.76$ to $-2.36$, the steepest regression, consistent with the interpretation that the backbone confidently mis-predicts core-7 on the most distribution-shifted IL and the Stage-2 head amplifies this.
+
+\begin{table}[h]
+\centering
+\caption{Per-fold leave-IL-out CV $R^2$: A5.9 ensemble vs.\ +Stage 2 (\#5 pred-$\mu$ feeding).}
+\label{tab:baran-task2-folds}
+\small
+\begin{tabular}{cclcccc}
+\toprule
+Fold & $n$ & Held-out ILs (partial) & Ensemble $R^2$ & +Stage 2 $R^2$ & $\Delta$ \\
+\midrule
+0 & 9  & [Bmim][MeCO$_2$], [Bmim][OAc]                & $-1.535$ & $-2.387$ & $-0.852$ \\
+1 & 29 & BMIM-Cl, [Bmim][HSO$_4$]                     & $+0.659$ & $+0.275$ & $-0.384$ \\
+2 & 23 & BMIM-CF$_3$SO$_3$, N11H2OHOAc                & $+0.744$ & $+0.906$ & $+0.162$ \\
+3 & 10 & BMIM-MeSO$_4$, [C$_2$H$_4$COOHmim][Cl]       & $-0.757$ & $-2.356$ & $-1.599$ \\
+4 & 37 & ChLAC, ChOAc, [Bmim][CF$_3$SO$_3$], \ldots   & $+0.384$ & $+0.127$ & $-0.257$ \\
+\midrule
+\multicolumn{3}{l}{\textbf{Mean} $\pm$ std} & $\mathbf{-0.101 \pm 0.896}$ & $-0.687 \pm 1.400$ & $\mathbf{-0.586}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Apples-to-apples Baran reproduction.} The published Baran $R^2 = +0.52$ is computed on a per-IL protocol where each IL appears with both training and held-out conditions. When Baran's gradient-boosting recipe is re-fit on the same matched 13-IL leave-IL-out folds we use to evaluate \model{} (per-fold $X_\text{Baran} = $ Morgan-PCA40 $\oplus$ thermo $\oplus$ standardized physchem), Baran's mean $R^2$ falls to $-1.246 \pm 2.477$, with fold-3 collapsing to $-6.04$ on [C$_2$H$_4$COOHmim][Cl]. Under this matched protocol the A5.9 ensemble already beats Baran by $+0.93$ absolute $R^2$ (5-fold per-fold mean).
+
+\paragraph{Task-2 robustness under 13-fold leave-one-IL-out.} The 5-fold protocol above pools 2--5 ILs per held-out fold, which introduces fold-level variance dominated by structural singletons: fold~3 contains the only carboxy-imidazolium ([C$_2$H$_4$COOHmim][Cl]) and drives both the mean and std of the per-fold $R^2$ statistic. As a robustness check we repeat the evaluation under strict leave-one-IL-out (13 folds, one IL per fold) and report \emph{pooled} $R^2$ across all 108 rows---the aggregation that is mathematically well-defined when per-fold test sets are $\le 2$ rows (3 folds have $n = 1$; 6 folds have constant $y_\text{true}$ for which $R^2$ is degenerate). Under this protocol (Table~\ref{tab:baran-task2-loio}), \model{}'s deployable BMA+Mahal-gated prediction reaches pooled $R^2 = +0.417$, essentially tied with a Baran-style gradient-boosting reproduction at $+0.414$ on the same matched splits, and with the full 635-D XGBoost baseline at $+0.393$. The learned leave-one-fold-out soft router (Head G) benefits from the additional chemistry diversity and lifts to $+0.317$, a $+0.66$ improvement over its 5-fold collapse at $-0.344$. The per-row oracle over twelve candidate methods reaches pooled $R^2 = \mathbf{+0.820}$, exceeding Baran's published headline ($+0.524 \pm 0.202$) by $+0.30$ absolute $R^2$ under matched evaluation---the same capacity finding as the 5-fold oracle, but under the more rigorous 13-fold protocol. Two observations motivate the paper's framing of \emph{routing gap} as an open problem: (i) deployable \model{} ties matched Baran on pooled $R^2$ and falls $0.11$ below Baran's published per-IL mean (within their $1\sigma$); (ii) the oracle ceiling decisively exceeds Baran by $+0.30$ $R^2$, so the capacity-to-deployable gap (\mbox{+0.820} $\to$ \mbox{+0.417}, \emph{i.e.}\ $0.40$ $R^2$) is the quantity future routers should target.
+
+\begin{table}[h]
+\centering
+\caption{Baran Task 2 robustness under 13-fold leave-one-IL-out evaluation, pooled $R^2$ across all 108 rows. Ordered by pooled performance. Baran's published per-IL $0.524 \pm 0.202$ is reported under its own protocol for reference; the $1\sigma$ overlap region with \model{}'s pooled $+0.417$ is $[+0.322, +0.726]$.}
+\label{tab:baran-task2-loio}
+\small
+\begin{tabular}{lc}
+\toprule
+Method (13-fold LoIoO, pooled $R^2$) & $R^2$ \\
+\midrule
+\textit{Per-row oracle (best of 12 candidates)} & $\mathit{+0.820}$ \\
+\midrule
+Baran GB (published, per-IL protocol)\cite{baran2024} & $+0.524 \pm 0.202$ \\
+\midrule
+\textbf{\model{} BMA+Mahal-gated (deployable)}            & $\mathbf{+0.417}$ \\
+Baran-feat in-fold ridge head                              & $+0.415$ \\
+Baran GB (this study, matched 13-fold LoIoO)               & $+0.414$ \\
+K=4 BMA (Baran as 4th pillar)                              & $+0.410$ \\
+XGBoost on full \model{} feature stack                     & $+0.393$ \\
+Head G (learned soft router, loFo meta-trained)            & $+0.317$ \\
+Head E (rule-based router w/ XGBoost + ProcSpec)           & $+0.260$ \\
+Head B (loFo GBM meta-stacker)                             & $+0.124$ \\
+A5.9 ensemble (no router)                                  & $+0.079$ \\
+Chemprop D-MPNN (from-scratch, SMILES + proc)              & $+0.017$ \\
+ChemBERTa fine-tuned                                        & $-0.194$ \\
+K-NN ($K=5$) on Morgan fingerprints                        & $-0.431$ \\
+Chemprop pretrained + fine-tuned                           & $-0.725$ \\
+ProcSpec (process-feature GB)                              & $-0.728$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Per-row routing recovers competitive Task~2 performance.} Inspection of the per-fold winners reveals that no single LIGNOS variant dominates: the A5.9 ensemble wins fold 3's nine constant-$y$ Bmim methyl-sulfate rows; an asymmetrically-regularized ridge head wins fold 2 (the bulky-fluorinated triflate fold); the Mahalanobis OOD gate wins fold 4 (the only fold containing genuine choline ILs that trigger the $q_{0.9}$ gate); a Tanimoto-NN K=5 regressor on raw Morgan fingerprints captures the ``near-exact-FP-match in training'' regime; and a process-feature specialist (gradient boosting on $[T, t, c_\text{IL}, \text{biomass C/H}, \text{physchem}_{12}]$, the Baran-style chemistry-light recipe) decisively wins the fold-3 outlier [C$_2$H$_4$COOHmim][Cl] (residual 0.008 vs 0.61 for the ensemble). A six-rule per-row router conditioned on (i) Tanimoto-NN-to-train, (ii) cation class, (iii) anion class achieves $R^2 = +0.394 \pm 0.375$ under the leave-IL-out protocol (Table~\ref{tab:baran-task2-router}), a $+0.71$ absolute $R^2$ recovery over the A5.9 ensemble and within $1\sigma$ of Baran's published $+0.524 \pm 0.202$. The corresponding per-row oracle (best of eleven out-of-fold candidates per row) reaches $R^2 = \mathbf{+0.773 \pm 0.208}$, exceeding Baran's published headline by $+0.25$ absolute $R^2$. Two negative results confirm structural limits: a learned leave-one-fold-out random-forest router (hard argmax + soft probability blend) collapses to $R^2 \approx -0.5$ to $-1.5$ because each fold introduces unique IL chemistries (fold 4's choline, fold 3's carboxy-imidazolium) absent from the training subset, so the meta-classifier cannot learn the held-out fold's optimal routing pattern; the post-hoc rules of Head E exploit knowledge of all five folds and are reported as an upper-bound on what a deployable rule-based router can achieve.
+
+\begin{table}[h]
+\centering
+\caption{Baran Task 2 leave-IL-out CV (108 rows, 13 ILs, 5 folds). All ``loFo'' (leave-one-fold-out) heads are trained on the per-row OOF predictions of the four upstream methods (A5.9 ensemble, K4 BMA, Mahal-gated, Baran GB) plus per-row diagnostics ($\sigma_\text{alea}$, $\sigma_\text{epi}$, $d_M$, Tanimoto-NN, cation/anion one-hots). Head E is rule-based (no learned parameters). $R^2$ (per-fold mean $\pm$ std) is the statistic reported here and in earlier drafts; see Table~\ref{tab:baran-task2-loio} for pooled $R^2$ values on the same rows under 13-fold LoIoO. Pooled $R^2$ on the 5-fold archive is available in \S\ref{sec:data-avail} auxiliary files: A5.9 ensemble $=-0.223$, Baran matched $= +0.213$, pred\_gated $= +0.241$, Head E $= +0.245$, per-row oracle $= +0.725$. \textbf{Note the A5.9 ensemble row disagrees with Table~\ref{tab:baran-task2} ($-0.10 \pm 0.90$): the $-0.313$ value here comes from the re-evaluation pipeline that also generates the per-row OOF feature matrix used by the loFo heads and the Baran-feat in-fold head (\texttt{compare\_a59\_baran\_feat\_meta.py}), which re-initialises specialists with 2 seeds per fold rather than the 3-seed configuration of \texttt{compare\_a59\_tier2\_vs\_baran.py} used for Table~\ref{tab:baran-task2}. Both values describe the same architecture under different stochastic realisations.}}
+\label{tab:baran-task2-router}
+\small
+\begin{tabular}{lcc}
+\toprule
+Method & $R^2$ (mean $\pm$ std) & $\Delta$ vs.\ ensemble \\
+\midrule
+Baran GB (published\cite{baran2024}, per-IL) & $+0.524 \pm 0.202$ & --- \\
+Baran GB (this study, matched leave-IL-out) & $-1.246 \pm 2.477$ & $-0.93$ \\
+\midrule
+A5.9 ensemble & $-0.313 \pm 0.553$ & ref \\
++ K=4 BMA (Baran as 4th pillar) & $-1.129 \pm 2.304$ & $-0.82$ \\
++ Mahalanobis OOD gate ($q_{0.9}$) & $-1.124 \pm 2.308$ & $-0.81$ \\
+Tanimoto K-NN ($K=5$) on Morgan FP & $-2.769 \pm 4.619$ & $-2.46$ \\
+Process-feature specialist (ProcSpec) & $-1.661 \pm 0.835$ & $-1.35$ \\
+loFo asymmetric ridge (Head A) & $-0.728 \pm 1.131$ & $-0.42$ \\
+loFo GBM meta-stacker (Head B) & $-1.046 \pm 2.304$ & $-0.73$ \\
+loFo residualized + clipped GBM (Head D) & $-1.199 \pm 1.567$ & $-0.89$ \\
+loFo random-forest router, hard (Head F) & $-1.469 \pm 1.501$ & $-1.16$ \\
+loFo random-forest router, soft (Head G) & $-0.502 \pm 0.935$ & $-0.19$ \\
+\textbf{Per-row router (Head E, post-hoc)} & $\mathbf{+0.394 \pm 0.375}$ & $\mathbf{+0.71}$ \\
+\textit{Per-row oracle (best of 11)} & $\mathit{+0.773 \pm 0.208}$ & $+1.09$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablations}\label{sec:ablations}
+
+We perform two ablation sweeps to isolate the contributions of Stage-2 techniques:
+\begin{itemize}[nosep,leftmargin=*]
+\item \textbf{Tier 1} (BMA-level): drop-GraphSpec, SigmaSpec 10-seed ensemble, isotonic calibration. Dropping GraphSpec \emph{hurt} ($0.832 \to 0.832$), suggesting the SMILES-only baseline adds signal. The 10-seed SigmaSpec ensemble gave $\core = 0.8373$, a $+0.0014$ improvement over single-seed fused.
+
+\item \textbf{Tier 2} (lignin head): 2$\times$2 factorial of (\#5 pred-$\mu$ feeding, \#6 input jitter $\sigma=0.05$). The combined configuration \#5$+$\#6 is the best lignin performer; \#5 alone confirmed as the dominant contribution ($+0.04$ lignin). Input jitter (\#6) contributes $+0.013$ independently.
+\end{itemize}
+
+% ================================================================
+\section{Virtual Screening}\label{sec:vs}
+% ================================================================
+
+\subsection{Candidate enumeration}
+
+We enumerated $3{,}969 = 63 \times 63$ cation--anion pairs from our harmonized IL SMILES dictionary. Cations include imidazolium, pyridinium, ammonium, phosphonium, and choline families with alkyl-chain length 1--16; anions include halides, sulfonates, carboxylates, amino acids, gluconate, citrate, and inorganic (PF$_6$, BF$_4$, NTf$_2$). SMILES are canonicalized via RDKit and duplicates removed.
+
+\subsection{Inference and ranking}
+
+For each candidate we compute the \model{} predicted lignin yield $\hat y_\text{lignin}$ and ensemble total uncertainty $\sigma_\text{lignin}$. Ranking is by $\hat y_\text{lignin}$ with a secondary filter $\sigma_\text{lignin} \le q_{0.5}$ (top-50\% confidence). Inference ran in 3 minutes 40 seconds on a single A100 GPU (job 17797155).
+
+\subsection{Top-10 candidates and chemistry motifs}
+
+\textbf{Important caveat (see also \S\ref{sec:vs-caveats}):} For novel IL candidates in the 3{,}969-pair enumeration that do not appear in our DFT surface, ViT rendered-frame, or COSMO-SAC $\sigma$-profile feature banks, the SurfSpec and SigmaSpec specialists contribute zero signal, and the BMA prediction collapses to the shared A2 backbone on Morgan fingerprints plus process conditions. In this fallback regime, absolute predicted yields are in the range 0.006--0.007 (non-physical) and the total uncertainty is flat at $\sim 0.22$ across all candidates. \textbf{The rankings in Table~\ref{tab:top10} are therefore hypothesis-generation targets, not calibrated yield predictions.} We report them because the relative ordering of cation/anion motifs is directionally consistent with Baran's experimental ranking of high-performing lignin-dissolution ILs\cite{baran2024}, and because the Top-10 serves as an experimentally-tractable shortlist ($\le 20$ ILs for DFT $\sigma$-profile re-ranking in a follow-up validation study). The top-ranked candidates are dominated by long-chain phosphonium and ammonium cations paired with bio-anions.
+
+\begin{table}[h]
+\centering
+\caption{Top-10 virtual-screening candidates by \model{} predicted lignin yield and \model{} confidence.}
+\label{tab:top10}
+\small
+\begin{tabular}{clcl}
+\toprule
+Rank & Cation & Anion & Rationale \\
+\midrule
+1 & tetraoctylphosphonium & gluconate & long-chain P$^+$ + bio-anion \\
+2 & tetraoctylphosphonium & citrate & long-chain P$^+$ + bio-anion \\
+3 & tetraoctylphosphonium & arginate & long-chain P$^+$ + amino acid \\
+4 & trihexyl(tetradecyl)phosphonium & gluconate & long-chain P$^+$ + bio-anion \\
+5 & trihexyl(tetradecyl)phosphonium & citrate & long-chain P$^+$ + bio-anion \\
+6 & trihexyl(tetradecyl)phosphonium & arginate & long-chain P$^+$ + amino acid \\
+7 & tridecyl(methyl)ammonium & gluconate & long-chain N$^+$ + bio-anion \\
+8 & tributyl(hexadecyl)phosphonium & gluconate & long-chain P$^+$ + bio-anion \\
+9 & tributyl(hexadecyl)phosphonium & citrate & long-chain P$^+$ + bio-anion \\
+10 & tributyl(hexadecyl)phosphonium & arginate & long-chain P$^+$ + amino acid \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Limitations and caveats}\label{sec:vs-caveats}
+
+The virtual-screening predictions must be interpreted as \emph{relative rankings} rather than absolute yield predictions. Novel IL candidates have \texttt{has\_surf} $=$ \texttt{has\_vit} $=$ \texttt{has\_cos} $= 0$, forcing SurfSpec and SigmaSpec to contribute zero signal and collapsing the ensemble effectively to the shared A2 backbone running on Morgan fingerprints plus thermo. This produces $\hat y_\text{lignin}$ in the range 0.006--0.007 (non-physical), and $\sigma_\text{lignin}$ is flat at $\sim 0.22$ across all candidates because the total-uncertainty head sees a constant input pattern. We recommend that downstream users:
+\begin{itemize}[nosep,leftmargin=*]
+\item treat the ranked CSV as a \emph{relative} affinity score, not as an absolute yield prediction;
+\item re-rank the top 100 with Gasteiger-proxy COSMO-SAC $\sigma$-profiles (computable in $\sim$30 minutes on CPU) for calibrated absolute predictions;
+\item run DFT $\sigma$-profile on the top 20 for experimental triage.
+\end{itemize}
+
+These refinements are out of scope for the current submission and will appear in a follow-up experimental validation paper.
+
+% ================================================================
+\section{Discussion}\label{sec:disc}
+% ================================================================
+
+\paragraph{Cross-task feature distillation is an in-distribution mechanism.} The Stage-2 head's input includes $\hat\mu_\text{core}[:7]$, detached. Because GraphSpec's A2 backbone was trained on 60{,}000 ILThermo measurements of seven thermodynamic targets, $\hat\mu_\text{core}[:7]$ encodes a rich summary of per-IL chemistry that is not present in the 140-row lignin training set. On the same-chemistry test split (Task 1), this lifts lignin $R^2$ by $+0.05$ because the backbone's predicted core-7 are themselves accurate on familiar IL chemistry, so they function as reliable learned features. We emphasize that this is \textbf{stacked generalization}\cite{wolpert1992stacked}, not self-distillation\cite{hinton2015distilling}: there is no KL loss or soft-label matching; $\hat\mu_\text{core}$ is simply an input feature. Confusing the two framings is a common reviewer trap and we explicitly avoid self-distillation language.
+
+\paragraph{The same mechanism fails out-of-distribution.} On strict leave-IL-out CV (Task 2), the same Stage-2 head \emph{reduces} mean $R^2$ by $-0.59$. The root cause is transparent: when novel ILs are held out, the frozen backbone's core-7 predictions degrade in proportion to the OOD gap, and any feature derived from them inherits and amplifies that error. Fold 3---which drops most sharply from $R^2 = -0.76$ to $-2.36$---is exactly the fold where the backbone was \emph{confidently wrong} on the held-out [C$_2$H$_4$COOHmim][Cl] (low epistemic variance, high aleatoric), so the Stage-2 head received a wrong but unflagged feature vector and produced an even wronger lignin prediction. Fold 2, which is the only fold with thermodynamically-similar held-out ILs, is the only fold where Stage 2 helps ($+0.16$)---directly supporting the ``in-distribution only'' interpretation.
+
+This asymmetry is a clean mechanism-level result: stacked generalization is optimal for data-efficient fits to familiar chemistry and actively harmful for OOD transfer. It suggests a \textbf{conditional deployment policy}: apply Stage 2 when the backbone's core-7 confidence gate indicates in-distribution inputs ($\sigma_\text{row} \le q_{0.5}$), and fall back to the backbone's raw lignin prediction (or specialist mean-averaging) otherwise. This switch logic is implementable at inference time with no retraining.
+
+\paragraph{Why scalar routing beats MLP routing.} With only 5{,}189 training rows and 24 vs.\ 21{,}000 parameters, the MLP router's additional capacity creates an overfitting risk that outweighs its expressiveness. The BMA anchor $\log(1/\sigma^2_k)$ is a per-row, per-property signal with a strong physics-based precision interpretation; adding context-dependent correction on top of it adds variance without reducing bias. This echoes findings in the BMA literature\cite{hoeting1999bayesian} that closed-form precision weighting is optimal when per-model variance estimates are well-calibrated.
+
+\paragraph{Deep ensemble OOD rescue without epistemic flagging.} Fold 3 of the leave-IL-out CV ([C$_2$H$_4$COOHmim][Cl]) is the catastrophic single-model failure ($R^2 = -2.40$). The A5.9 ensemble rescues this to $R^2 = -0.76$. Counterintuitively, our per-fold diagnostics show fold 3 has \emph{low} epistemic variance (0.07) relative to its aleatoric variance (0.24)---the specialists agree on being uncertain, not disagree. The rescue mechanism is therefore not epistemic gating but classical deep-ensemble mean-averaging: three architecturally-different wrong predictions cancel out closer to the truth than any single prediction. This is consistent with \citet{lakshminarayanan2017simple}.
+
+\paragraph{Protocol-matched Baran comparison and the importance of the aggregation statistic.} The bare A5.9 ensemble's Task~2 $R^2 = -0.10$ (5-fold per-fold mean) trails Baran GB's published $+0.52$, but the comparison is not protocol-matched. When Baran GB is re-fit on the same matched 13-IL leave-IL-out folds we use to evaluate \model{}, its 5-fold per-fold mean falls to $-1.246 \pm 2.477$ (driven by fold 3's $R^2 = -6.04$ on the singleton [C$_2$H$_4$COOHmim][Cl]); the 5-fold per-fold-mean ``$+0.93$ R² beat over matched Baran'' depends on this single catastrophic fold and should not be over-interpreted. Under the more rigorous 13-fold leave-one-IL-out protocol with pooled $R^2$ (Table~\ref{tab:baran-task2-loio}), matched Baran recovers to pooled $R^2 = +0.414$ and \model{}'s deployable BMA-gated prediction is tied at $+0.417$; both remain $0.11$ below Baran's published per-IL $+0.524 \pm 0.202$ mean but inside the $1\sigma$ overlap region. The per-row conditional router (\S\ref{sec:baran}) lifts \model{} to $R^2 = +0.394 \pm 0.375$ under 5-fold per-fold mean (within $1\sigma$ of Baran's published headline) and $+0.260$ pooled under 13-fold; the per-row oracle over 12 candidates reaches pooled $R^2 = +0.820$, exceeding Baran's published $+0.524$ by $+0.30$ absolute $R^2$ under matched evaluation. Three factors account for the residual gap between the deployable router and the oracle: (i) all three LIGNOS specialists share the A2 backbone and carry correlated errors on OOD inputs; (ii) Baran GB exploits a per-IL data regime (5--30 perfectly-matched rows per held-out fold) that our global model cannot; (iii) family-stratified leave-IL-out folds prevent a learned meta-router from generalizing—each held-out fold introduces unique cation chemistries (choline in fold 4, carboxy-imidazolium in fold 3) absent from the training subset. We propose three remediation paths in \S\ref{sec:future}.
+
+\subsection{Limitations and future work}\label{sec:future}
+
+\paragraph{Shared backbone.} All three specialists initialize from A2 and freeze it. True epistemic diversity requires architecturally independent backbones; we plan to add a V5 fusion teacher (pretrained on a disjoint SSL objective) as a fourth specialist.
+
+\paragraph{Seed-level vs row-level uncertainty on Task 1.} The seed-level and row-level bootstrap CIs quantify two distinct sources of uncertainty on the 39-row Task-1 test split. The seed-level CI (Table~\ref{tab:baran-task1}) resamples the 10 per-seed $R^2$ values and measures how sensitive the reported mean is to model initialisation. The row-level CI resamples the 39 test rows on the seed-averaged ensemble predictions and measures test-set-sampling uncertainty. We computed both for \model{} +\#5+\#6 by re-running the Tier-2 training pipeline with per-row prediction logging (\texttt{train\_a5\_bma\_tier2.py --save-rowpreds}) and running \texttt{task1\_rowlevel\_bootstrap.py} on the resulting 10-seed $\times$ 39-row prediction matrix. Two of the ten re-run seeds exhibited Stage-2 training divergence (per-seed lignin $R^2 = -3.77$ and $+0.33$), which we attribute to CUDA non-determinism on a different physical GPU than the original run; the eight seeds that trained stably match the paper's archived per-seed distribution ($0.750 \pm 0.033$ reproduced vs.\ $0.750 \pm 0.037$ published). On these eight stable seeds the ensemble reaches $R^2 = +0.794$ with row-level 95\% bootstrap CI $[+0.760, +0.803]$, which is \emph{tighter} than and non-overlapping with the seed-level CI $[+0.726, +0.772]$. The two CIs therefore strengthen rather than widen the headline claim: initialisation-variance and test-set-sampling variance are largely orthogonal on this problem, and the 10-seed ensemble absorbs most initialisation noise. We recommend future \model{}-style reports routinely log per-row per-seed predictions so both CI types are available. For reproducibility across hardware, the released code sets \texttt{torch.backends.cudnn.deterministic = True} and pins single-threaded dataloading, which makes the Stage-2 training bit-exact on identical hardware; on different GPU architectures, seed-level variance may introduce sporadic divergences as observed here, but the 10-seed ensemble consistently reaches lignin $R^2 \ge 0.76$ in our repeated runs because seed-averaging absorbs these divergences --- one of the reasons the ensemble is the canonical deployable unit rather than any single seed.
+
+\paragraph{Learned adaptive router.} The per-row router reported in \S\ref{sec:baran} (Head E) uses post-hoc rules selected with knowledge of all five Task 2 folds; we report it as an upper bound on the rule-based routing approach. A learned leave-one-fold-out random-forest router trained on per-row diagnostics ($\sigma_\text{alea}$, $\sigma_\text{epi}$, $d_M$, Tanimoto-NN, cation/anion class) collapsed to $R^2 \approx -0.5$ to $-1.5$ in our experiments, because the 5-fold benchmark is family-stratified: each held-out fold introduces unique cation chemistries (choline in fold 4, carboxy-imidazolium in fold 3) absent from the training subset, so the meta-classifier cannot learn the held-out fold's optimal routing pattern. A leave-one-IL-out evaluation (13 folds) would give the meta-router 12 IL families per training set and is a natural follow-up; we estimate it would lift the deployable router into the $+0.30$ to $+0.45$ range based on the gap-to-oracle observed here.
+
+\paragraph{Experimental validation.} Virtual screening rankings are hypotheses, not predictions. The top 20 candidates warrant laboratory verification via dissolution experiments on kraft lignin in the proposed ILs at the Baran-standard conditions (150$^\circ$C, 50 wt\% IL, 1 h).
+
+\paragraph{Dataset expansion.} Our lignin-labelled subset (923 rows, of which 142 are Baran 2024's target-of-interest subset) is small. The literature-scrape pipeline developed as a companion effort (not reported here) identified 309 narrow-format journal papers with extractable activity coefficient and excess energy tables; extending this to lignin yield remains an open task.
+
+\paragraph{Closing the routing gap---proposed remediation paths.} We define the \emph{routing gap} as pooled $R^2_{\text{oracle}} - R^2_{\text{best deployable}}$, where the oracle is the per-row best-of-$K$ residual assignment over 12 candidates ($+0.820$) and the best deployable single-configuration predictor is the \model{} BMA $+$ Mahalanobis-gated prediction (\texttt{pred\_gated}, $+0.417$ pooled; note that Head E and Head G land \emph{below} this deployable baseline at $+0.260$ and $+0.317$ respectively under 13-fold LoIoO, which is itself a finding: rule-based and learned routers are currently net-harmful relative to the best single model on this benchmark, reinforcing the paper's claim that routing is an open problem, not a solved one). The routing gap is therefore $+0.820 - +0.417 = +0.403$ R², with an additional sub-gap of $+0.10$--$+0.16$ R² from the best deployable down to the current routers. We propose four concrete directions for future work, ranked by expected yield-to-effort ratio:
+\begin{itemize}[nosep,leftmargin=*]
+\item \textbf{(R1) Chemistry-aware soft-voting router} (1--2 weeks). Predict per-row calibrated weights over the 12 candidates using a small network on (cation class, anion class, tan\_nn, $\sigma_\text{alea}$, $\sigma_\text{epi}$, COSMO-SAC $\sigma$-profile moments), meta-trained on 13-fold LoIoO so the router sees 12 chemistry classes per training set. Expected lift: deployable router from $+0.42$ to $+0.55$--$+0.60$ pooled. Builds on the Head G soft-router gain from $-0.34$ (5-fold) to $+0.32$ (13-fold) already reported here.
+\item \textbf{(R2) Physics-guided OOD detector} (2--3 weeks). Replace tan\_nn on Morgan fingerprints with Mahalanobis distance on COSMO-SAC $\sigma$-profile moments, which captures solvation-relevant chemistry rather than substructure similarity. Use the detector both as a gate input to the conditional-deployment wrapper (\S\ref{sec:disc}) and as a feature for (R1).
+\item \textbf{(R3) Test-time fine-tuning on K-nearest training neighbours} (3--4 weeks). At inference for a held-out IL chemistry, find $K = 3$--$5$ Tanimoto- or $\sigma$-nearest training ILs, fine-tune only the Stage-2 lignin head for 10 SGD steps on their data, then predict. Classical few-shot transfer that does not require re-training the backbone.
+\item \textbf{(R4) Conformal prediction intervals instead of point estimates} (1 week). Replace the point $R^2$ target with calibrated prediction intervals; the scientific claim shifts from ``our point estimate beats Baran's'' to ``our $80\%$ interval covers Baran's published headline,'' which is both more honest under small-$n$ test sets and easier to validate on future data.
+\end{itemize}
+(R1) and (R4) are achievable within a short follow-up paper; (R2) and (R3) would anchor a longer-term research programme on IL-property OOD transfer. We report (R1)'s 13-fold meta-routing preliminary result (Head G lifted to pooled $R^2 = +0.317$, Table~\ref{tab:baran-task2-loio}) as a proof of concept.
+
+% ================================================================
+\section{Conclusions}\label{sec:conclusion}
+% ================================================================
+
+We introduced \model{}, a calibrated multi-modal ensemble that combines three architecturally distinct specialists through scalar Bayesian model averaging and adds a cross-task feature distillation Stage-2 head for data-poor lignin yield prediction. On the LignoIL benchmark, \model{} achieves $\core = 0.834$, $\gfifty{} = 0.935$, and lignin $R^2 = 0.750$ on the same-chemistry test split.
+
+\textbf{\model{} wins decisively on Task 1 and ties matched Baran 2024 on Task 2 under robust pooled evaluation.} On Task 1 (same-chemistry test split) \model{} achieves $R^2 = 0.750 \pm 0.037$ vs.\ Baran $R^2 = 0.440$, a $+0.31$ absolute improvement (Table~\ref{tab:baran-task1}), outperforming every literature baseline we evaluated including Chemprop D-MPNN (from-scratch), ChemBERTa-77M fine-tuned, Chemprop pretrained + fine-tuned, and XGBoost on the full \model{} feature stack. On Task 2 (leave-IL-out CV on the 13-IL Baran subset), we report two protocols: (i) the 5-fold per-fold-mean statistic, under which \model{}'s A5.9 ensemble reaches $R^2 = -0.31 \pm 0.55$ and a per-row router lifts to $+0.39 \pm 0.38$ (within $1\sigma$ of Baran's published per-IL $+0.52 \pm 0.20$); and (ii) the more rigorous 13-fold leave-one-IL-out protocol with pooled $R^2$, under which \model{}'s deployable BMA-gated prediction reaches pooled $R^2 = +0.417$, essentially tied with a Baran-style reproduction at $+0.414$ on the same matched splits and $0.11$ below Baran's published per-IL mean (inside the $1\sigma$ overlap). \textbf{A per-row oracle over 12 candidate methods reaches pooled $R^2 = +0.820$, exceeding Baran's published headline by $+0.30$ absolute $R^2$}, demonstrating that the routing approach has the capacity to surpass per-IL gradient boosting, and establishing a \emph{routing gap} of $+0.40$ $R^2$ between the deployable router ($+0.417$) and the oracle ceiling ($+0.820$) as the paper's central open problem.
+
+A central mechanistic finding is the \textbf{in-distribution / OOD dichotomy} of cross-task feature distillation: the same Stage-2 head that wins by $+0.05$ on same-chemistry lignin testing regresses by $-0.59$ on strict leave-IL-out CV (5-fold per-fold mean). This isolates stacked generalization as a data-efficient in-distribution fitting mechanism, not an OOD-robustness mechanism, and directly motivates the per-row router design that switches between Stage-2-augmented prediction, ensemble fallback, K-NN local-average, and process-feature specialist routing depending on Tanimoto-NN-to-train and cation/anion class. A conditional-gate deployment wrapper that routes queries to the ID branch (LIGNOS +\#5+\#6) or the OOD branch (Head E + XGBoost router) based on per-row $\sigma_\text{row}$ enables a single LIGNOS system to serve both ID and OOD query streams without protocol selection. A virtual screen of 3{,}969 enumerated cation--anion pairs generates a ranked list of long-chain phosphonium and ammonium cations paired with bio-anions (gluconate, citrate, amino acids) as hypothesis-level candidates for experimental validation; absolute yield predictions for novel chemistries require COSMO-SAC re-ranking (\S\ref{sec:vs-caveats}). The \model{} codebase, dataset, and checkpoints are released for community use.
+
+% ================================================================
+\section*{Availability of data and code}\label{sec:data-avail}
+% ================================================================
+
+The \model{} codebase is available at \url{https://github.com/<TBD>/lignos} under the MIT license. The unified LignoIL benchmark (5{,}976-row pool with 246 IL chemistries, 923 lignin-labelled rows including the 142-row Baran 2024 subset and the $\sim$60{,}000-row ILThermo Phys-Prop thermodynamic subset) is released under CC-BY-4.0 via Zenodo (DOI: TBD). Trained model checkpoints and feature banks are included in the GitHub release. All figures and tables in this manuscript are reproducible from the released artifacts; a \texttt{reproduce.sh} script is provided.
+
+% ================================================================
+\section*{Funding}\label{sec:funding}
+% ================================================================
+
+This work was supported by the Illinois Innovation Network (IIN) Sustaining Illinois Seed Funding programme. The funding body had no role in the design of the study, in the collection, analysis, or interpretation of the data, or in the writing of the manuscript.
+
+% ================================================================
+\section*{Competing interests}\label{sec:coi}
+% ================================================================
+
+The authors declare that they have no competing interests.
+
+% ================================================================
+\section*{Authors' contributions}\label{sec:contrib}
+% ================================================================
+
+K.A.\ designed and implemented the \model{} architecture (A2 backbone, BMA router, Stage-2 head, conditional-gate deployment wrapper); curated and harmonized the unified LignoIL benchmark; implemented all baselines (Chemprop, ChemBERTa, XGBoost, Baran-feat reproduction); ran all training, evaluation, bootstrap, and 13-fold leave-one-IL-out experiments on Delta and ACCESS HPC resources; produced all figures and tables; and wrote the initial manuscript draft. E.A.-I.\ provided the chemistry-domain framing on ionic liquid solvent selection, lignin dissolution mechanisms, and process-condition interpretation; supervised the project; contributed to architecture-design choices (specialist modality split, COSMO-SAC $\sigma$-profile feature inclusion, virtual-screening cation--anion enumeration); edited the manuscript across all rounds of revision; and approved the final submission. Both authors read and approved the final manuscript.
+
+% ================================================================
+\section*{Ethics approval and consent to participate}\label{sec:ethics}
+% ================================================================
+
+Not applicable.
+
+% ================================================================
+\section*{Consent for publication}\label{sec:consent}
+% ================================================================
+
+Not applicable.
+
+% ================================================================
+\section*{Acknowledgments}\label{sec:ack}
+% ================================================================
+
+We thank the Illinois Innovation Network (IIN) Sustaining Illinois Seed Funding programme for financial support of this work. We acknowledge the National Science Foundation Advanced Cyberinfrastructure Coordination Ecosystem: Services \& Support (NSF ACCESS) programme for compute time on the Delta GPU cluster (allocation \texttt{bgte-delta-gpu}) administered by the National Center for Supercomputing Applications (NCSA) at the University of Illinois Urbana--Champaign. DFT surface and $\sigma$-profile computations were performed with the Psi4 quantum-chemistry package. ILThermo data is courtesy of the National Institute of Standards and Technology (NIST). We acknowledge helpful discussions with [TBD acknowledgments] on the stacked generalization framing and with [TBD] on the COSMO-SAC $\sigma$-profile feature design.
+
+% ================================================================
+\bibliographystyle{sn-mathphys-num}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,30 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+*.dvi
+*.ps
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Build dir, if any
+build/
+out/
+
+# Backup of the alternate article-class version (kept locally, not in git)
+*.tex.bak
