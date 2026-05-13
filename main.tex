@@ -1,92 +1,61 @@
-%% LIGNOS — Journal of Cheminformatics submission
-%% Template: Springer Nature unified journal class (sn-jnl.cls)
-%%
-%% BEFORE COMPILING: Download sn-jnl.cls and the Math-Phys-Sci numbered
-%% bibliography style file (sn-mathphys-num.bst) from one of:
-%%   - Overleaf J. Cheminform template gallery (recommended)
-%%   - Springer's author services page:
-%%     https://www.springernature.com/gp/authors/campaigns/latex-author-support
-%%   - The journal's submission portal "Author Resources" tab
-%% and place both files alongside this main.tex.
-%%
-%% A backup of the article-class version (which compiles without sn-jnl.cls)
-%% is preserved as main_articleclass.tex.bak in this directory.
+%% LIGNOS — Journal of Cheminformatics submission (draft)
+%% Target: Journal of Cheminformatics (Springer Nature / BMC)
+%% Template: generic article class; replace with sn-jnl.cls or bmcart.cls
+%% before final submission (see README.md for Overleaf upload instructions).
 
-\documentclass[pdflatex,sn-mathphys-num,Numbered]{sn-jnl}
+\documentclass[12pt,a4paper]{article}
 
+\usepackage[utf8]{inputenc}
 \usepackage{graphicx}
-\usepackage{multirow}
-\usepackage{amsmath,amssymb,amsfonts}
-\usepackage{amsthm}
-\usepackage{mathrsfs}
-\usepackage[title]{appendix}
-\usepackage{xcolor}
-\usepackage{textcomp}
-\usepackage{manyfoot}
 \usepackage{booktabs}
-\usepackage{algorithm}
-\usepackage{algorithmicx}
-\usepackage{algpseudocode}
-\usepackage{listings}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{amsmath,amssymb}
 \usepackage{enumitem}
 \usepackage{array}
-% hyperref must be loaded last (after most other packages) so cross-refs,
-% citations, and DOIs render as clickable hyperlinks in the PDF.
-\usepackage[colorlinks=true,
-            linkcolor=blue,
-            citecolor=blue,
-            urlcolor=blue,
-            breaklinks=true,
-            bookmarks=true]{hyperref}
-% \doi prints "https://doi.org/<id>" as a clickable link; used by sn-mathphys-num.bst
-% and by manual DOI references in the bibliography.
-\providecommand{\doi}[1]{\href{https://doi.org/#1}{https://doi.org/#1}}
+\usepackage{siunitx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\usepackage{geometry}
+\geometry{margin=1in}
 
-%% Local convenience macros for LIGNOS
 \newcommand{\model}{LIGNOS}
 \newcommand{\R}{\ensuremath{R^2}}
 \newcommand{\core}{\ensuremath{R^2_{\text{core-7}}}}
 \newcommand{\gfifty}{\ensuremath{R^2_{\text{gated@50\%}}}}
 
-\jyear{2026}
+\title{\model{}: A Calibrated Multi-Modal Ensemble with Cross-Task Feature Distillation for Ionic Liquid Lignin Dissolution Prediction and Virtual Screening}
 
-\theoremstyle{thmstyleone}%
-\newtheorem{theorem}{Theorem}%
-\newtheorem{proposition}[theorem]{Proposition}%
+\author{
+  Khaled Ahmed$^{1}$ \and
+  Ezinne Achinivu-Ibagere$^{2}$\footnote{Corresponding author: \href{mailto:eachin2@uic.edu}{eachin2@uic.edu}}
+}
 
-\theoremstyle{thmstyletwo}%
-\newtheorem{example}{Example}%
-\newtheorem{remark}{Remark}%
-
-\theoremstyle{thmstylethree}%
-\newtheorem{definition}{Definition}%
-
-\raggedbottom
+\date{%
+  $^{1}$School of Computing, Southern Illinois University Carbondale, Carbondale, IL 62901, USA\\
+  $^{2}$Department of Chemical Engineering, University of Illinois Chicago, Chicago, IL 60607, USA\\[1em]
+  \today
+}
 
 \begin{document}
+\maketitle
 
-\title[\model{}: Multi-Modal Ensemble for IL Lignin Dissolution]{\model{}: A Calibrated Multi-Modal Ensemble with Cross-Task Feature Distillation for Ionic Liquid Lignin Dissolution Prediction and Virtual Screening}
-
-\author[1]{\fnm{Khaled} \sur{Ahmed}}\email{kahmed2@illinois.edu}
-
-\author*[2]{\fnm{Ezinne} \sur{Achinivu-Ibagere}}\email{eachin2@uic.edu}
-
-\affil[1]{\orgdiv{School of Computing}, \orgname{Southern Illinois University Carbondale}, \orgaddress{\city{Carbondale}, \state{IL}, \postcode{62901}, \country{USA}}}
-
-\affil*[2]{\orgdiv{Department of Chemical Engineering}, \orgname{University of Illinois Chicago}, \orgaddress{\city{Chicago}, \state{IL}, \postcode{60607}, \country{USA}}}
-
-\abstract{
+% ================================================================
+\begin{abstract}
+\noindent
 \textbf{Background.} Ionic liquids (ILs) are promising sustainable solvents for lignin dissolution, yet data-driven prediction of lignin yield is constrained by small curated datasets ($\sim$140 rows in the Baran 2024 reference benchmark; 923 lignin-labelled rows across 246 IL chemistries in our broader unified pool), multi-task label sparsity across thermodynamic properties, and out-of-distribution (OOD) failures when novel ion chemistries are tested. State-of-the-art gradient-boosting approaches (Baran et al., 2024) reach lignin $R^2 \approx 0.44$ on held-out test splits of the same IL chemistry but do not extend to multi-task thermodynamic prediction.
+
+\noindent
 \textbf{Results.} We introduce \model{} (\textbf{L}ignin-\textbf{IL} \textbf{G}ated \textbf{N}eural \textbf{O}rchestrated \textbf{S}pecialists), a calibrated multi-modal ensemble that combines three architecturally distinct specialists (SMILES-only baseline with aleatoric head, SMILES + DFT surface + rendered-frame vision transformer, and SMILES + COSMO-SAC $\sigma$-profile) via a 24-parameter scalar Bayesian model averaging router. A Stage-2 lignin head conditioned on the model's own predicted core-7 thermodynamic outputs (\emph{cross-task feature distillation}, a form of stacked generalization) extracts additional signal from the data-rich ILThermo auxiliary tasks. On the unified LignoIL benchmark (5{,}976-row pool with 246 IL chemistries, 923 lignin-labelled rows of which 142 are the Baran 2024 lignin-yield subset), \model{} achieves a 7-property thermodynamic $\core = 0.834$ (\gfifty{} $= 0.935$ on the 50\% most-confident subset) and \textbf{decisively wins Task 1 and matches Baran 2024 on Task 2}: on Task 1 (same-chemistry test split) lignin yield $R^2 = 0.750 \pm 0.037$ (10-seed mean, bootstrap 95\% CI $[+0.726, +0.772]$) vs.\ Baran $R^2 = 0.440$ ($\Delta = +0.31$), with every evaluated baseline (Chemprop from-scratch, ChemBERTa-77M-FT, Chemprop-pretrained+FT, XGBoost on full feature stack, Random Forest) producing a 95\% CI that lies strictly below \model{}'s lower bound; on Task 2 (strict leave-IL-out CV) the A5.9 ensemble alone reaches $R^2 = -0.31 \pm 0.55$ under the 5-fold protocol while a per-row router that integrates the BMA pillars with a Tanimoto K-NN regressor and a process-feature specialist achieves $R^2 = +0.39 \pm 0.38$ (within $1\sigma$ of Baran's published per-IL headline $+0.52 \pm 0.20$). Under the matched leave-one-IL-out 13-fold protocol (pooled $R^2$, our robustness check), \model{} ties a matched Baran-style gradient-boosting reproduction on identical splits at pooled $R^2 \approx +0.42$ (effectively indistinguishable under apples-to-apples evaluation) and lands $0.11$ below Baran's own published per-IL protocol headline ($+0.524 \pm 0.202$), inside their $1\sigma$ overlap region. A per-row oracle over 12 candidate methods reaches pooled $R^2 = +0.82$, exceeding Baran's published headline by $+0.30$ absolute $R^2$ and demonstrating that the routing approach has the capacity to surpass per-IL gradient boosting. As a secondary mechanistic finding, the Stage-2 cross-task distillation head \emph{hurts} OOD by $\Delta R^2 = -0.59$---isolating where data-efficient transfer does and does not help.
 
 \noindent
 \textbf{Conclusions.} \model{} decisively outperforms Baran 2024 on Task 1 (same-chemistry test split; $+0.31$ R²) and matches Baran within $1\sigma$ on Task 2 (leave-IL-out CV; tied with a matched Baran reproduction at pooled $R^2 \approx +0.42$, $0.11$ below Baran's published per-IL headline), with a per-row oracle ceiling at $+0.82$ pooled demonstrating the routing approach's capacity to exceed Baran by $+0.30$ R² under matched evaluation. We identify a clean in-distribution/out-of-distribution dichotomy: cross-task feature distillation lifts the in-distribution same-chemistry lignin $R^2$ by $+0.05$, yet on strict leave-IL-out CV the same mechanism \emph{hurts} by $\Delta R^2 = -0.59$ because the frozen backbone's predicted core-7 targets degrade on novel IL chemistries and propagate downstream. OOD rescue comes instead from deep-ensemble mean-averaging combined with a per-row router that promotes a process-feature specialist on out-of-distribution imidazolium chemistries and a Tanimoto K-NN regressor on near-exact-match training rows. A virtual screen of 3{,}969 enumerated cation--anion pairs ranks long-chain phosphonium and ammonium cations paired with bio-anions (gluconate, citrate, amino acids) as top lignin-affinity candidates for experimental validation.
 
-}
-
-\keywords{ionic liquids, lignin dissolution, Bayesian model averaging, stacked generalization, uncertainty quantification, virtual screening, multi-task learning}
-
-\maketitle
+\noindent
+\textbf{Keywords:} ionic liquids; lignin dissolution; Bayesian model averaging; stacked generalization; uncertainty quantification; virtual screening; multi-task learning
+\end{abstract}
 
 % ================================================================
 \section{Introduction}\label{sec:intro}
@@ -692,7 +661,7 @@ Not applicable.
 We thank the Illinois Innovation Network (IIN) Sustaining Illinois Seed Funding programme for financial support of this work. We acknowledge the National Science Foundation Advanced Cyberinfrastructure Coordination Ecosystem: Services \& Support (NSF ACCESS) programme for compute time on the Delta GPU cluster (allocation \texttt{bgte-delta-gpu}) administered by the National Center for Supercomputing Applications (NCSA) at the University of Illinois Urbana--Champaign. DFT surface and $\sigma$-profile computations were performed with the Psi4 quantum-chemistry package. ILThermo data is courtesy of the National Institute of Standards and Technology (NIST). We acknowledge helpful discussions with [TBD acknowledgments] on the stacked generalization framing and with [TBD] on the COSMO-SAC $\sigma$-profile feature design.
 
 % ================================================================
-\bibliographystyle{sn-mathphys-num}
+\bibliographystyle{unsrtnat}
 \bibliography{references}
 
 \end{document}
